@@ -1,4 +1,4 @@
-/* 여백과 글자 크기만. 나머지는 브라우저 기본 모양 그대로 */
+/* 여백, 글자 크기, 단. 나머지는 브라우저 기본 모양 그대로 */
 
 body {
   margin: 2rem;
@@ -8,6 +8,7 @@ body {
 
 h1,
 h2,
+h3,
 ol {
   margin: 0;
   font-size: 1em;
@@ -18,8 +19,18 @@ ol {
   list-style: none;
 }
 
-/* 헤더와 연도 사이는 한 줄씩 띄운다 */
+/* 묶음 사이는 한 줄씩 띄운다 */
 header,
-section {
+h2,
+section section {
   margin-bottom: 1lh;
+}
+
+/* 넓은 화면: 왼쪽 work, 오른쪽 photo */
+@media (min-width: 40rem) {
+  main {
+    display: grid;
+    grid-template-columns: max-content 1fr;
+    column-gap: 4rem;
+  }
 }
