@@ -1,0 +1,1468 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>국내소포 접수</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.css">
+  <script src="//t1.daumcdn.net/mapjsapi/bundle/postcode/prod/postcode.v2.js"></script>
+  <style>
+    :root {
+      --red:        #E9002B;
+      --red-dark:   #C40024;
+      --text-1:     #191F28;
+      --text-2:     #6B7684;
+      --text-3:     #B0B8C1;
+      --bg-surface: #F7F8FA;
+      --border:     #E5E8EB;
+      --ease-out:    cubic-bezier(0.22, 1, 0.36, 1);
+      --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      font-family: 'Pretendard', -apple-system, 'Apple SD Gothic Neo', sans-serif;
+      background: #ffffff;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      padding: 28px 0 40px;
+    }
+
+    #app {
+      width: 402px;
+      height: 874px;
+      background: white;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      border-radius: 44px;
+      box-shadow: 0 0 0 10px #1c1c1e, 0 0 0 11px #3a3a3c;
+      position: relative;
+    }
+
+    /* ── 상태바 ── */
+    .status-bar { flex-shrink: 0; height: 50px; padding: 0 22px 0 28px; display: flex; align-items: center; justify-content: space-between; background: white; }
+    .sb-time { font-size: 16px; font-weight: 700; letter-spacing: -0.5px; color: var(--text-1); }
+    .sb-right { display: flex; align-items: center; gap: 5px; }
+    .sb-signal { width: 19px; height: 13px; color: var(--text-1); margin-right: 1px; }
+    .sb-network { font-size: 13px; font-weight: 700; color: var(--text-1); letter-spacing: -0.3px; }
+    .sb-battery { display: flex; align-items: center; margin-left: 2px; }
+    .sb-battery-body { width: 28px; height: 14px; border: 1.6px solid rgba(0,0,0,0.35); border-radius: 4px; padding: 1.5px; position: relative; display: flex; align-items: center; overflow: hidden; }
+    .sb-battery-fill { position: absolute; left: 1.5px; top: 1.5px; bottom: 1.5px; background: var(--text-1); border-radius: 2px; transition: width 0.4s ease; }
+    .sb-battery-pct { position: relative; z-index: 1; width: 100%; text-align: center; font-size: 8px; font-weight: 700; color: white; mix-blend-mode: difference; letter-spacing: -0.2px; }
+    .sb-battery-cap { width: 2px; height: 6px; background: rgba(0,0,0,0.35); border-radius: 0 1.5px 1.5px 0; }
+
+    /* ── 헤더 ── */
+    .header {
+      flex-shrink: 0; height: 56px;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 20px;
+      background: white; border-bottom: 1px solid var(--border);
+      position: relative;
+    }
+    .btn-back {
+      background: none; border: none; padding: 8px; margin: -8px;
+      cursor: pointer; color: var(--text-1);
+      display: flex; align-items: center;
+      transition: opacity 120ms ease; position: relative; z-index: 1;
+    }
+    .btn-back:active { opacity: 0.4; }
+    .header-title {
+      position: absolute; left: 50%; transform: translateX(-50%);
+      font-size: 17px; font-weight: 800; letter-spacing: -0.4px; color: var(--text-1);
+    }
+    .step-label { font-size: 13px; font-weight: 600; color: var(--text-3); position: relative; z-index: 1; }
+
+    /* ── 프로그레스 바 ── */
+    .progress-bar { flex-shrink: 0; height: 3px; background: var(--border); }
+    .progress-fill { height: 100%; background: var(--red); border-radius: 0 2px 2px 0; transition: width 460ms var(--ease-out); width: 0%; }
+
+    /* ── 폼 스크롤 ── */
+    .form-scroll {
+      flex: 1; overflow-y: auto;
+      padding: 0 0 48px;
+      scrollbar-width: none; -webkit-overflow-scrolling: touch;
+    }
+    .form-scroll::-webkit-scrollbar { display: none; }
+
+    /* ── 아코디언 ── */
+    .accordion { padding: 0 24px; }
+
+    .acc-section { border-bottom: 1px solid var(--border); }
+    .acc-section:last-child { border-bottom: none; }
+
+    .acc-header {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 24px 0 20px; /* 터치 영역 확대 */
+      user-select: none;
+    }
+    .acc-section.done .acc-header { cursor: pointer; }
+
+    .acc-label {
+      font-size: 16px; /* 14px -> 16px */
+      font-weight: 700;
+      color: var(--red); letter-spacing: -0.2px;
+      transition: color 320ms ease;
+    }
+    .acc-section.upcoming .acc-label { color: var(--text-3); font-weight: 600; }
+    .acc-section.done .acc-label { color: var(--text-2); display: flex; align-items: center; gap: 6px; }
+    .acc-section.done .acc-label::after {
+      content: '완료';
+      font-size: 12px; font-weight: 600; color: #1A9B45;
+      background: #E8F8EE; padding: 3px 6px; border-radius: 4px;
+      line-height: 1;
+    }
+    .acc-section.done.editing .acc-label { color: var(--red); }
+    .acc-section.done.editing .acc-label::after { display: none; }
+    .acc-section.editing .active-field.done .dr-label { color: var(--red); font-weight: 600; }
+    .acc-section.editing .active-field.done { pointer-events: none; }
+
+    .acc-meta {
+      opacity: 0;
+      transition: opacity 340ms ease;
+    }
+    .acc-section.done .acc-meta { opacity: 1; }
+    .acc-meta-edit { font-size: 14px; /* 13px -> 14px */ font-weight: 600; color: var(--text-3); }
+
+    /* 부드러운 아코디언 — CSS grid 트릭 */
+    .acc-body {
+      display: grid;
+      grid-template-rows: 0fr;
+      transition: grid-template-rows 680ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .acc-body.open { grid-template-rows: 1fr; }
+    .acc-body-inner { overflow: hidden; }
+    .acc-body-pad { padding-bottom: 24px; }
+
+    /* ── 활성 필드 ── */
+    .field-active {
+      padding-top: 6px;
+      animation: slideUp 380ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    .field-active.done { cursor: pointer; }
+
+    /* ── 완료 한줄 행 ── */
+    .done-row {
+      display: flex; align-items: baseline; gap: 16px;
+      padding: 8px 0;
+      animation: slideUp 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    .done-row-label { font-size: 14px; /* 13px -> 14px */ font-weight: 600; color: var(--text-2); min-width: 60px; flex-shrink: 0; letter-spacing: -0.1px; }
+    .done-row-value { font-size: 16px; /* 15px -> 16px */ font-weight: 500; color: var(--text-1); flex: 1; letter-spacing: -0.2px; line-height: 1.4; }
+    
+    .active-label {
+      display: block;
+      font-size: 16px; /* 15px -> 16px */ 
+      font-weight: 700; color: var(--red);
+      letter-spacing: -0.1px; margin-bottom: 8px;
+    }
+    .active-input {
+      width: 100%; height: 56px; /* 52px -> 56px */
+      border: none; border-bottom: 2px solid var(--border); /* 1.5px -> 2px */
+      border-radius: 0; padding: 0 4px;
+      font-family: inherit; font-size: 19px; /* 17px -> 19px */ 
+      font-weight: 500; color: var(--text-1);
+      outline: none; background: transparent; caret-color: var(--red);
+      transition: border-color 220ms ease;
+      letter-spacing: -0.2px;
+    }
+    .active-input:focus { border-bottom-color: var(--red); }
+    .active-input::placeholder { color: var(--text-3); font-weight: 400; }
+
+    /* ── 주소 검색 ── */
+    .addr-search-btn {
+      width: 100%; height: 56px; /* 52px -> 56px */
+      border: none; border-bottom: 2px solid var(--border);
+      border-radius: 0; padding: 0 4px;
+      font-family: inherit; font-size: 19px; /* 17px -> 19px */
+      font-weight: 400; color: var(--text-3);
+      background: transparent; cursor: pointer; text-align: left;
+      display: flex; align-items: center; justify-content: space-between;
+      transition: border-color 220ms ease;
+      letter-spacing: -0.2px;
+    }
+    .addr-search-btn.filled { color: var(--text-1); font-weight: 500; }
+    .addr-search-btn:active { border-bottom-color: var(--red); }
+    .addr-search-icon { color: var(--text-3); flex-shrink: 0; }
+
+    .addr-detail {
+      width: 100%; height: 56px; /* 52px -> 56px */
+      border: none; border-bottom: 2px solid var(--border);
+      border-radius: 0; padding: 0 4px; margin-top: 6px;
+      font-family: inherit; font-size: 18px; /* 16px -> 18px */
+      font-weight: 500; color: var(--text-1);
+      outline: none; background: transparent; caret-color: var(--red);
+      transition: border-color 220ms ease;
+      letter-spacing: -0.2px;
+    }
+    .addr-detail:focus { border-bottom-color: var(--red); }
+    .addr-detail::placeholder { color: var(--text-3); font-weight: 400; }
+
+    .active-footer {
+      display: flex; justify-content: flex-end;
+      margin-top: 20px; margin-bottom: 4px; /* 여백 확보 */
+    }
+
+    .btn-next {
+      height: 48px; /* 버튼 캡슐화 */
+      padding: 0 24px;
+      border: none; 
+      border-radius: 14px; /* 네모난 형태 */
+      background: var(--bg-surface); /* 기본 연한 회색 배경 */
+      font-family: inherit; font-size: 16px; /* 15px -> 16px */
+      font-weight: 700; letter-spacing: -0.2px;
+      cursor: pointer;
+      transition: background 160ms ease, color 160ms ease, transform 120ms var(--ease-spring);
+    }
+    .btn-next.empty { color: var(--text-3); background: var(--bg-surface); pointer-events: none; }
+    .btn-next.filled { color: white; background: var(--red); /* 꽉 채워졌을 때 붉은색 배경 */ }
+    .btn-next.filled:active { background: var(--red-dark); transform: scale(0.96); }
+
+    /* ── 토글 버튼 그룹 (사이즈 선택) ── */
+    .btn-group { display: flex; flex-wrap: wrap; gap: 8px; width: 100%; margin-top: 4px; }
+    .btn-toggle {
+      flex: 1; min-width: calc(50% - 4px);
+      height: 52px; background: var(--bg-surface);
+      border: 1.5px solid transparent; border-radius: 12px;
+      font-family: inherit; font-size: 15px; font-weight: 600; color: var(--text-2);
+      cursor: pointer; transition: all 280ms ease;
+    }
+    .btn-toggle.active { background: #FFF8F9; border-color: var(--red); color: var(--red); }
+    .btn-toggle:active  { transform: scale(0.97); }
+
+    /* ── 힌트 텍스트 ── */
+    .field-hint {
+      font-size: 13px; font-weight: 500; color: var(--text-2);
+      letter-spacing: -0.1px; margin-top: 10px;
+    }
+
+    /* ── 소포 크기 리스트 ── */
+    .size-list { display: flex; flex-direction: column; gap: 7px; width: 100%; margin-top: 4px; }
+    .size-item {
+      width: 100%; height: 52px;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 16px;
+      background: var(--bg-surface); border: 1.5px solid transparent; border-radius: 12px;
+      font-family: inherit; cursor: pointer; text-align: left;
+      transition: background 260ms ease, border-color 260ms ease, transform 200ms var(--ease-spring);
+    }
+    .size-item.active  { background: #FFF8F9; border-color: var(--red); }
+    .size-item:active  { transform: scale(0.99); }
+    .size-item-name    { font-size: 16px; font-weight: 700; color: var(--text-1); letter-spacing: -0.3px; }
+    .size-item.active .size-item-name { color: var(--red); }
+    .acc-meta-edit {
+      font-size: 13px; font-weight: 700; color: var(--text-2); text-decoration: none;
+      background: var(--bg-surface); padding: 5px 10px; border-radius: 6px;
+      border: 1px solid var(--border);
+      transition: all 160ms ease;
+    }
+    .acc-meta-edit.editing {
+      color: var(--red); background: #FFF0F2; border-color: #FFA8B5;
+    }
+    .size-item-dims    { font-size: 12px; font-weight: 400; color: var(--text-3); letter-spacing: 0; }
+
+    /* ── 완료된 수신인 요약 (컴팩트) ── */
+    .recipient-summary {
+      padding: 4px 0 20px;
+      animation: slideUp 320ms var(--ease-out) both;
+    }
+    .rs-name {
+      font-size: 14px; font-weight: 600; color: var(--text-2);
+      letter-spacing: -0.2px; margin-bottom: 2px;
+    }
+    .rs-addr {
+      font-size: 12px; font-weight: 400; color: var(--text-3);
+      letter-spacing: -0.1px;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+
+    /* ── 이전 정보 불러오기 버튼 ── */
+    .sender-recall-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: none;
+      border: none;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-2);
+      cursor: pointer;
+      padding: 2px 0;
+      letter-spacing: -0.1px;
+      transition: color 180ms ease;
+      animation: slideUp 300ms var(--ease-out) both;
+    }
+    .sender-recall-btn:active { color: var(--red); }
+
+    /* ── 히스토리 바텀시트 ── */
+    .modal-overlay {
+      position: absolute; inset: 0;
+      background: rgba(0,0,0,0.45);
+      z-index: 200;
+      display: flex; align-items: center; justify-content: center;
+      pointer-events: none;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 320ms ease, visibility 320ms;
+    }
+    .modal-overlay.active {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: all;
+    }
+    .history-sheet {
+      width: calc(100% - 48px); max-height: 80%;
+      background: white; border-radius: 24px;
+      display: flex; flex-direction: column; overflow: hidden;
+      transform: scale(0.95); opacity: 0;
+      transition: transform 380ms cubic-bezier(0.25, 1, 0.5, 1), opacity 380ms ease;
+    }
+    .modal-overlay.active .history-sheet { transform: scale(1); opacity: 1; }
+    .history-handle {
+      display: none;
+    }
+    .history-header { padding: 20px 24px 14px; flex-shrink: 0; display: flex; justify-content: space-between; align-items: flex-start; }
+    .history-close-btn {
+      background: none; border: none; padding: 4px; margin: -4px;
+      cursor: pointer; color: var(--text-2);
+      display: flex; align-items: center; justify-content: center;
+      transition: color 120ms ease;
+    }
+    .history-close-btn:active { color: var(--text-1); }
+    .history-title {
+      font-size: 20px; font-weight: 800; color: var(--text-1);
+      letter-spacing: -0.5px; line-height: 1.45;
+    }
+    .history-periods {
+      display: flex; gap: 7px;
+      padding: 0 24px 14px;
+      overflow-x: auto; scrollbar-width: none; flex-shrink: 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .history-periods::-webkit-scrollbar { display: none; }
+    .period-chip {
+      flex-shrink: 0; height: 32px; padding: 0 14px;
+      background: var(--bg-surface); border: none; border-radius: 20px;
+      font-family: inherit; font-size: 13px; font-weight: 600; color: var(--text-2);
+      cursor: pointer; transition: all 220ms ease;
+    }
+    .period-chip.active { background: var(--text-1); color: white; }
+    .period-chip:not(.active):active { opacity: 0.5; }
+    .history-list { flex: 1; overflow-y: auto; scrollbar-width: none; min-height: 120px; }
+    .history-list::-webkit-scrollbar { display: none; }
+    .history-item {
+      display: flex; align-items: flex-start; justify-content: space-between;
+      padding: 16px 24px; gap: 16px;
+      border-bottom: 1px solid var(--bg-surface);
+      cursor: pointer; transition: background 200ms ease;
+    }
+    .history-item:last-child { border-bottom: none; }
+    .history-item:active { background: var(--bg-surface); }
+    .hi-name { font-size: 16px; font-weight: 700; color: var(--text-1); letter-spacing: -0.3px; margin-bottom: 3px; }
+    .hi-addr { font-size: 13px; color: var(--text-2); }
+    .hi-date { font-size: 12px; font-weight: 500; color: var(--text-3); flex-shrink: 0; padding-top: 3px; }
+    .history-empty {
+      padding: 52px 24px; text-align: center;
+      font-size: 14px; color: var(--text-3); line-height: 1.7; letter-spacing: -0.2px;
+    }
+
+    /* ── 받는 분 추가 버튼 (하단 보조) ── */
+    .btn-add-rec {
+      flex: 1; height: 56px;
+      background: white; color: var(--red);
+      border: 1.5px solid var(--red); border-radius: 14px;
+      font-family: inherit; font-size: 15px; font-weight: 700; letter-spacing: -0.3px;
+      cursor: pointer;
+      transition: background 160ms ease, transform 120ms var(--ease-spring);
+    }
+    .btn-add-rec:active { background: #FFF0F2; transform: scale(0.98); }
+
+    /* ── 접수완료 버튼 ── */
+    .submit-wrap { padding-top: 28px; }
+    .submit-row { display: flex; gap: 10px; }
+    .btn-submit {
+      flex: 1; height: 56px; background: var(--red); border: none; border-radius: 14px;
+      color: white; font-family: inherit; font-size: 17px; font-weight: 700; letter-spacing: -0.3px;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(233, 0, 43, 0.2);
+      transition: background 120ms ease, transform 120ms var(--ease-spring);
+    }
+    .btn-submit:active { background: var(--red-dark); transform: scale(0.98); }
+
+    /* ── 완료 화면 ── */
+    .complete-screen {
+      position: absolute; inset: 0; z-index: 9999;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      padding: 0 28px; text-align: center;
+      background: white;
+      animation: slideUp 380ms var(--ease-out) both;
+    }
+
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(6px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes shake {
+      0%,100% { transform: translateX(0); }
+      20% { transform: translateX(-5px); }
+      40% { transform: translateX(5px); }
+      60% { transform: translateX(-3px); }
+      80% { transform: translateX(3px); }
+    }
+    .shake { animation: shake 0.3s ease; }
+
+    @media (max-width: 480px) {
+      body { padding: 0; background: white; }
+      #app { width: 100%; height: 100dvh; border-radius: 0; box-shadow: none; }
+    }
+  </style>
+</head>
+<body>
+<div id="app">
+
+  <!-- 상태바 -->
+  <div class="status-bar">
+    <span class="sb-time" id="sb-time">9:41</span>
+    <div class="sb-right">
+      <svg class="sb-signal" viewBox="0 0 19 13" fill="none">
+        <rect x="0"  y="9"  width="3.2" height="4"  rx="0.7" fill="currentColor"/>
+        <rect x="5"  y="6"  width="3.2" height="7"  rx="0.7" fill="currentColor"/>
+        <rect x="10" y="3"  width="3.2" height="10" rx="0.7" fill="currentColor"/>
+        <rect x="15" y="0"  width="3.2" height="13" rx="0.7" fill="currentColor" opacity="0.28"/>
+      </svg>
+      <span class="sb-network">5G</span>
+      <div class="sb-battery">
+        <div class="sb-battery-body">
+          <div class="sb-battery-fill" id="sb-battery-fill" style="width:70%"></div>
+          <span class="sb-battery-pct" id="sb-battery-pct">70</span>
+        </div>
+        <div class="sb-battery-cap"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 헤더 -->
+  <header class="header">
+    <button class="btn-back" id="btn-back">
+      <svg width="10" height="18" viewBox="0 0 10 18" fill="none">
+        <path d="M9 1L1 9L9 17" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </button>
+    <span class="header-title">국내소포 접수</span>
+    <span class="step-label" id="step-label">1 / 8</span>
+  </header>
+
+  <!-- 프로그레스 바 -->
+  <div class="progress-bar">
+    <div class="progress-fill" id="progress-fill"></div>
+  </div>
+
+  <!-- 폼 스크롤 영역 -->
+  <div class="form-scroll" id="form-scroll">
+    <div class="accordion" id="accordion">
+
+      <!-- 보내는 분 -->
+      <div class="acc-section active" id="acc-0">
+        <div class="acc-header" id="acc-hdr-0">
+          <span class="acc-label">보내는 분</span>
+          <div style="display:flex;align-items:center;gap:8px;">
+            <span id="sender-recall-wrap"></span>
+            <span class="acc-meta" id="meta-0"></span>
+          </div>
+        </div>
+        <div class="acc-body open" id="body-0">
+          <div class="acc-body-inner">
+            <div class="acc-body-pad" id="fields-0"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 받는 분 -->
+      <div class="acc-section upcoming" id="acc-1">
+        <div class="acc-header" id="acc-hdr-1">
+          <span class="acc-label">받는 분</span>
+          <div style="display:flex;align-items:center;gap:8px;">
+            <span id="recipient-recall-wrap"></span>
+            <span class="acc-meta" id="meta-1"></span>
+          </div>
+        </div>
+        <div class="acc-body" id="body-1">
+          <div class="acc-body-inner">
+            <div class="acc-body-pad" id="fields-1"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 소포 정보 -->
+      <div class="acc-section upcoming" id="acc-2">
+        <div class="acc-header" id="acc-hdr-2">
+          <span class="acc-label">소포 정보</span>
+          <span class="acc-meta" id="meta-2"></span>
+        </div>
+        <div class="acc-body" id="body-2">
+          <div class="acc-body-inner">
+            <div class="acc-body-pad" id="fields-2"></div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- 수신인 히스토리 바텀시트 -->
+  <div class="modal-overlay" id="modal-history">
+    <div class="history-sheet" id="history-sheet">
+      <div class="history-handle"></div>
+      <div class="history-header">
+        <p class="history-title" id="history-title">1개월 동안<br>보냈던 목록이에요</p>
+        <button class="history-close-btn" id="history-close-btn">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+            <path d="M18 6L6 18M6 6l12 12" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </button>
+      </div>
+      <div class="history-periods" id="history-periods">
+        <button class="period-chip active" data-months="1">1개월</button>
+        <button class="period-chip" data-months="3">3개월</button>
+        <button class="period-chip" data-months="6">6개월</button>
+        <button class="period-chip" data-months="0">전체</button>
+      </div>
+      <div class="history-list" id="history-list"></div>
+    </div>
+  </div>
+
+</div>
+<script>
+// ── 시계 ──
+(function () {
+  function tick() {
+    const d = new Date();
+    document.getElementById('sb-time').textContent =
+      `${d.getHours()}:${String(d.getMinutes()).padStart(2, '0')}`;
+  }
+  tick(); setInterval(tick, 1000);
+})();
+
+// ── 배터리 ──
+if ('getBattery' in navigator) {
+  navigator.getBattery().then(b => {
+    const set = l => {
+      const p = Math.round(l * 100);
+      document.getElementById('sb-battery-fill').style.width = p + '%';
+      document.getElementById('sb-battery-pct').textContent = p;
+      document.getElementById('sb-battery-fill').style.background = p <= 20 ? '#ff3b30' : '#1c1c1e';
+    };
+    set(b.level); b.addEventListener('levelchange', () => set(b.level));
+  });
+}
+
+// ── 박스 사이즈 공통 상수 ──
+const SIZE_OPTIONS = [
+  { name: '1호', dims: '22 × 19 × 9 cm' },
+  { name: '2호', dims: '27 × 18 × 18 cm' },
+  { name: '3호', dims: '34 × 25 × 21 cm' },
+  { name: '4호', dims: '41 × 31 × 28 cm' },
+  { name: '5호', dims: '48 × 36 × 34 cm' },
+];
+
+// ── 단계 정의 ──
+const STEPS = [
+  { section: 0, label: '이름',     placeholder: '홍길동',                   type: 'text', inputmode: 'text' },
+  { section: 0, label: '주소',     addrSearch: true },
+  { section: 0, label: '전화번호', placeholder: '010-0000-0000',            type: 'tel',  inputmode: 'tel'  },
+  { section: 1, label: '이름',     placeholder: '홍길동',                   type: 'text', inputmode: 'text' },
+  { section: 1, label: '주소',     addrSearch: true },
+  { section: 1, label: '전화번호', placeholder: '010-0000-0000',            type: 'tel',  inputmode: 'tel'  },
+  { section: 2, label: '박스 크기', sizeGroup: SIZE_OPTIONS, helpText: '잘 모르겠으면 아무거나 골라도 돼요' },
+  { section: 2, label: '내용품',   placeholder: '예: 의류, 식품, 전자기기', type: 'text', inputmode: 'text' },
+];
+
+// 섹션별 step 인덱스
+const SECTION_STEPS = [[0, 1, 2], [3, 4, 5], [6, 7]];
+
+const answers     = new Array(STEPS.length).fill('');
+let   stepIdx     = 0;
+// 수신인별 step 범위 추적 [{sec1Start, sec2Start}]
+const recipientRanges = [{ sec1Start: 3, sec2Start: 6 }];
+const scroll      = document.getElementById('form-scroll');
+const progressEl  = document.getElementById('progress-fill');
+const stepLabelEl = document.getElementById('step-label');
+
+function getFieldsEl(idx) {
+  return document.getElementById(`fields-${STEPS[idx].section}`);
+}
+
+// ── 완료 상태로 전환 — 페이드아웃 후 done-row 슬라이드인 ──
+const _doneSet = new Set();
+
+function markFieldDone(idx) {
+  if (_doneSet.has(idx)) return;
+  _doneSet.add(idx);
+  const el = document.getElementById(`active-${idx}`);
+  if (!el) return;
+  el.style.pointerEvents = 'none';
+  el.style.transition = 'opacity 130ms ease';
+  void el.offsetHeight;
+  el.style.opacity = '0';
+  setTimeout(() => {
+    el.classList.add('done');
+    el.style.opacity = '';
+    el.style.transition = '';
+    el.style.pointerEvents = '';
+    const value = answers[idx].replace('\n', ' ');
+    el.innerHTML = `
+      <div class="done-row">
+        <span class="done-row-label">${STEPS[idx].label}</span>
+        <span class="done-row-value">${escHtml(value)}</span>
+      </div>`;
+    setTimeout(() => el.addEventListener('click', handleDoneClick), 0);
+  }, 130);
+}
+
+// ── 완료 행 클릭 → 그 자리에서 인풋으로 복원 ──
+function handleDoneClick() {
+  const idx = parseInt(this.id.replace('active-', ''));
+  _doneSet.delete(idx);
+  const el = this;
+  el.classList.remove('done');
+  el.removeEventListener('click', handleDoneClick);
+  el.innerHTML = '';
+  fillActiveField(idx, el);
+}
+
+// ── 활성 필드 생성 ──
+function appendActiveField(idx) {
+  if (document.getElementById(`active-${idx}`)) return;
+  const el = document.createElement('div');
+  el.className = 'field-active';
+  el.id = `active-${idx}`;
+  getFieldsEl(idx).appendChild(el);
+  fillActiveField(idx, el);
+}
+
+// ── 필드 콘텐츠 채우기 (생성·복원 공용) ──
+function fillActiveField(idx, el) {
+  const step = STEPS[idx];
+
+  if (step.addrSearch) {
+    el.innerHTML = `
+      <label class="active-label">${step.label}</label>
+      <button class="addr-search-btn" id="addr-btn-${idx}">
+        <span id="addr-text-${idx}">주소 검색</span>
+        <svg class="addr-search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none">
+          <circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="1.8"/>
+          <path d="M16.5 16.5L21 21" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+        </svg>
+      </button>
+      <input class="addr-detail" id="addr-detail-${idx}"
+        placeholder="상세주소 (동, 호수 등)"
+        style="display:none;" autocomplete="off">
+      <div class="active-footer">
+        <button type="button" class="btn-next empty" id="btn-next-${idx}">다음</button>
+      </div>`;
+
+
+
+    const addrBtn   = document.getElementById(`addr-btn-${idx}`);
+    const addrText  = document.getElementById(`addr-text-${idx}`);
+    const detailInp = document.getElementById(`addr-detail-${idx}`);
+    const nextBtn   = document.getElementById(`btn-next-${idx}`);
+
+    let mainAddr   = answers[idx] ? answers[idx].split('\n')[0] : '';
+    let detailAddr = answers[idx] ? (answers[idx].split('\n')[1] || '') : '';
+
+    if (mainAddr) {
+      addrText.textContent = mainAddr;
+      addrBtn.classList.add('filled');
+      detailInp.style.display = '';
+      detailInp.value = detailAddr;
+      nextBtn.className = 'btn-next filled';
+    }
+
+    addrBtn.addEventListener('click', () => {
+      new daum.Postcode({
+        oncomplete: function (data) {
+          mainAddr = data.roadAddress || data.jibunAddress;
+          addrText.textContent = mainAddr;
+          addrBtn.classList.add('filled');
+          detailInp.style.display = '';
+          nextBtn.className = 'btn-next filled';
+          answers[idx] = mainAddr;
+          setTimeout(() => detailInp.focus(), 80);
+        }
+      }).open();
+    });
+
+    detailInp.addEventListener('input', () => {
+      detailAddr = detailInp.value;
+      answers[idx] = detailAddr ? `${mainAddr}\n${detailAddr}` : mainAddr;
+    });
+
+    detailInp.addEventListener('keydown', e => {
+      if (e.key !== 'Enter') return;
+      e.preventDefault();
+      mainAddr ? submitStep(idx) : shake(addrBtn);
+    });
+
+    detailInp.addEventListener('blur', () => {
+      setTimeout(() => {
+        if (mainAddr && !_doneSet.has(idx)) submitStep(idx);
+      }, 150);
+    });
+
+    nextBtn.addEventListener('click', e => {
+      e.stopPropagation();
+      mainAddr ? submitStep(idx) : shake(addrBtn);
+    });
+
+    // setTimeout(() => scrollToBottom(), 80); // 강제 스크롤 완전 제거
+
+  } else if (step.sizeGroup) {
+    el.innerHTML = `
+      <label class="active-label">${step.label}</label>
+      ${step.helpText ? `<p class="field-hint" style="margin-top:0; margin-bottom:12px;">${step.helpText}</p>` : ''}
+      <div class="size-list" id="size-list-${idx}">
+        ${step.sizeGroup.map(s =>
+          `<button class="size-item ${answers[idx] === s.name ? 'active' : ''}" data-val="${s.name}">
+            <span class="size-item-name">${s.name}</span>
+            <span class="size-item-dims">${s.dims}</span>
+          </button>`
+        ).join('')}
+      </div>
+      <div class="active-footer">
+        <button type="button" class="btn-next ${answers[idx] ? 'filled' : 'empty'}" id="btn-next-${idx}">다음</button>
+      </div>`;
+
+    setTimeout(() => el.scrollIntoView({ behavior: 'smooth', block: 'nearest' }), 80);
+
+    const list    = document.getElementById(`size-list-${idx}`);
+    const nextBtn = document.getElementById(`btn-next-${idx}`);
+
+    list.addEventListener('click', e => {
+      const item = e.target.closest('.size-item');
+      if (!item) return;
+      list.querySelectorAll('.size-item').forEach(b => b.classList.remove('active'));
+      item.classList.add('active');
+      answers[idx] = item.dataset.val;
+      nextBtn.className = 'btn-next filled';
+    });
+
+    nextBtn.addEventListener('click', e => {
+      e.stopPropagation();
+      answers[idx] ? submitStep(idx) : shake(list);
+    });
+
+  } else if (step.buttonGroup) {
+    el.innerHTML = `
+      <label class="active-label">${step.label}</label>
+      <div class="btn-group" id="group-${idx}">
+        ${step.buttonGroup.map(opt =>
+          `<button class="btn-toggle ${answers[idx] === opt ? 'active' : ''}" data-val="${opt}">${opt}</button>`
+        ).join('')}
+      </div>
+      ${step.helpText ? `<p class="field-hint">${step.helpText}</p>` : ''}
+      <div class="active-footer">
+        <button type="button" class="btn-next ${answers[idx] ? 'filled' : 'empty'}" id="btn-next-${idx}">다음</button>
+      </div>`;
+
+    setTimeout(() => el.scrollIntoView({ behavior: 'smooth', block: 'nearest' }), 80);
+
+    const group   = document.getElementById(`group-${idx}`);
+    const nextBtn = document.getElementById(`btn-next-${idx}`);
+
+    group.addEventListener('click', e => {
+      if (e.target.tagName !== 'BUTTON') return;
+      group.querySelectorAll('button').forEach(b => b.classList.remove('active'));
+      e.target.classList.add('active');
+      answers[idx] = e.target.dataset.val;
+      nextBtn.className = 'btn-next filled';
+      setTimeout(() => submitStep(idx), 280);
+    });
+
+    nextBtn.addEventListener('click', e => {
+      e.stopPropagation();
+      answers[idx] ? submitStep(idx) : shake(group);
+    });
+
+  } else {
+    el.innerHTML = `
+      <label class="active-label">${step.label}</label>
+      <input class="active-input"
+        type="${step.type}"
+        inputmode="${step.inputmode}"
+        placeholder="${step.placeholder}"
+        autocomplete="off"
+        value="${escAttr(answers[idx])}">
+      <div class="active-footer">
+        <button type="button" class="btn-next ${answers[idx].trim() ? 'filled' : 'empty'}">다음</button>
+      </div>`;
+
+    const inp = el.querySelector('.active-input');
+    const btn = el.querySelector('.btn-next');
+
+    inp.addEventListener('input', () => {
+      if (step.type === 'tel') {
+        inp.value = formatPhone(inp.value);
+        answers[idx] = inp.value;
+      } else {
+        answers[idx] = inp.value;
+      }
+      btn.className = 'btn-next ' + (inp.value.trim() ? 'filled' : 'empty');
+    });
+
+    inp.addEventListener('keydown', e => {
+      if (e.key !== 'Enter') return;
+      e.preventDefault();
+      inp.value.trim() ? submitStep(idx) : shake(inp);
+    });
+
+    inp.addEventListener('blur', () => {
+      setTimeout(() => {
+        if (inp.value.trim() && !_doneSet.has(idx)) submitStep(idx);
+      }, 150);
+    });
+
+    btn.addEventListener('click', e => {
+      e.stopPropagation();
+      inp.value.trim() ? submitStep(idx) : shake(inp);
+    });
+
+    setTimeout(() => { inp.focus(); }, 80);
+  }
+}
+
+// ── 섹션 전환 (접기 → 펼치기) ──
+function transitionSection(fromSec, toSec, startStep) {
+  const fromAcc  = document.getElementById(`acc-${fromSec}`);
+  const fromBody = document.getElementById(`body-${fromSec}`);
+  const toAcc    = document.getElementById(`acc-${toSec}`);
+  const toBody   = document.getElementById(`body-${toSec}`);
+  const metaEl   = document.getElementById(`meta-${fromSec}`);
+
+  metaEl.innerHTML = `<span class="acc-meta-edit">수정</span>`;
+  fromAcc.className = 'acc-section done';
+  
+  const recallWrap = document.getElementById(fromSec === 0 ? 'sender-recall-wrap' : (fromSec === 1 ? 'recipient-recall-wrap' : null));
+  if (recallWrap) recallWrap.style.display = 'none';
+
+  // 클릭 핸들러 중복 방지 (clone 교체)
+  const fromHdr = document.getElementById(`acc-hdr-${fromSec}`);
+  const newFromHdr = fromHdr.cloneNode(true);
+  fromHdr.parentNode.replaceChild(newFromHdr, fromHdr);
+  newFromHdr.addEventListener('click', (e) => {
+    const isEditBtn = e.target.closest('.acc-meta-edit');
+    if (isEditBtn) {
+      if (isEditBtn.classList.contains('editing')) return;
+
+      document.querySelectorAll('.acc-body').forEach(body => {
+        if (body.id !== `body-${fromSec}`) {
+          body.classList.remove('open');
+        }
+      });
+      document.querySelectorAll('.acc-section').forEach(acc => {
+        if (acc.id !== `acc-${fromSec}` && acc.classList.contains('active')) {
+          acc.classList.remove('active');
+          acc.classList.add('upcoming');
+        }
+      });
+
+      fromBody.classList.add('open');
+      fromAcc.classList.add('editing');
+      isEditBtn.classList.add('editing');
+      isEditBtn.textContent = '수정중';
+
+      const steps = STEPS.map((s, i) => s.section === fromSec ? i : -1).filter(i => i !== -1);
+      
+      const existingSteps = steps.filter(stepIdx => document.getElementById(`active-${stepIdx}`));
+      existingSteps.forEach(stepIdx => _doneSet.delete(stepIdx));
+
+      if (existingSteps.length > 0) {
+        const firstStep = existingSteps[0];
+        const el = document.getElementById(`active-${firstStep}`);
+        if (el && el.classList.contains('done')) {
+          el.classList.remove('done');
+          el.removeEventListener('click', handleDoneClick);
+          el.innerHTML = '';
+          fillActiveField(firstStep, el);
+        }
+      }
+    } else {
+      fromBody.classList.toggle('open');
+    }
+  });
+
+  const firstStep = startStep !== undefined ? startStep : SECTION_STEPS[toSec][0];
+
+  setTimeout(() => {
+    toAcc.className = 'acc-section active';
+    toBody.classList.add('open');
+    if (toSec === 1) showRecipientHint();
+    setTimeout(() => {
+      appendActiveField(firstStep);
+      scrollToSection(toSec);
+    }, 200);
+  }, 380);
+}
+
+// ── 단계 제출 ──
+function submitStep(idx) {
+  const value = answers[idx];
+  if (!value?.trim()) return;
+
+  markFieldDone(idx);
+
+  const currentSection = STEPS[idx].section;
+  if (document.getElementById(`acc-${currentSection}`).classList.contains('done')) {
+    const sectionSteps = STEPS.map((s, i) => s.section === currentSection ? i : -1).filter(i => i !== -1);
+    const allDone = sectionSteps.every(sIdx => !document.getElementById(`active-${sIdx}`) || _doneSet.has(sIdx));
+    if (allDone) {
+      setTimeout(() => {
+        const metaEl = document.getElementById(`meta-${currentSection}`);
+        if (metaEl) {
+          metaEl.innerHTML = `<span class="acc-meta-edit">수정</span>`;
+        }
+        document.getElementById(`acc-${currentSection}`).classList.remove('editing');
+      }, 150);
+    }
+  }
+
+  let next = idx + 1;
+  while (next < STEPS.length && _doneSet.has(next)) {
+    next++;
+  }
+
+  progressEl.style.width = Math.round(next / STEPS.length * 100) + '%';
+
+  if (next >= STEPS.length) {
+    stepLabelEl.textContent = '';
+    setTimeout(() => { appendReview(); document.querySelector('.submit-wrap')?.scrollIntoView({ behavior: 'smooth', block: 'end' }); }, 280);
+    return;
+  }
+
+  stepLabelEl.textContent = `${next + 1} / ${STEPS.length}`;
+  stepIdx = next;
+
+  const currSec = STEPS[idx].section;
+  const nextSec = STEPS[next].section;
+
+  if (nextSec !== currSec) {
+    if (!document.getElementById(`active-${SECTION_STEPS[nextSec][0]}`)) {
+      transitionSection(currSec, nextSec, next);
+    } else {
+      document.getElementById(`body-${currSec}`).classList.remove('open');
+      document.getElementById(`acc-${currSec}`).classList.remove('editing');
+      const toAcc = document.getElementById(`acc-${nextSec}`);
+      const toBody = document.getElementById(`body-${nextSec}`);
+      if (toAcc) {
+        toAcc.classList.remove('upcoming');
+        toAcc.classList.add('active');
+      }
+      if (toBody) {
+        toBody.classList.add('open');
+        setTimeout(() => toAcc.scrollIntoView({ behavior: 'smooth', block: 'start' }), 280);
+      }
+      
+      const nextEl = document.getElementById(`active-${next}`);
+      if (!nextEl) {
+        setTimeout(() => appendActiveField(next), 280);
+      } else {
+        if (nextEl.classList.contains('done')) {
+          setTimeout(() => {
+            nextEl.classList.remove('done');
+            nextEl.removeEventListener('click', handleDoneClick);
+            nextEl.innerHTML = '';
+            fillActiveField(next, nextEl);
+            nextEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          }, 280);
+        } else {
+          setTimeout(() => nextEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' }), 280);
+        }
+      }
+    }
+  } else {
+    const nextEl = document.getElementById(`active-${next}`);
+    if (!nextEl) {
+      setTimeout(() => appendActiveField(next), 280);
+    } else {
+      if (nextEl.classList.contains('done')) {
+        setTimeout(() => {
+          nextEl.classList.remove('done');
+          nextEl.removeEventListener('click', handleDoneClick);
+          nextEl.innerHTML = '';
+          fillActiveField(next, nextEl);
+          nextEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }, 280);
+      } else {
+        setTimeout(() => nextEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' }), 280);
+      }
+    }
+  }
+
+  // 섹션이 닫히는 로직 완전 제거 (사용자가 명시적으로 접기 전까지 계속 보여줌)
+}
+
+// ── 수정 ──
+function editFrom(idx) {
+  const secIdx = STEPS[idx].section;
+
+  for (let i = idx; i < STEPS.length; i++) {
+    document.getElementById(`active-${i}`)?.remove();
+    _doneSet.delete(i);
+  }
+  document.querySelector('.submit-wrap')?.remove();
+  document.getElementById('form-scroll').style.paddingBottom = '48px';
+
+  // 이후 섹션 초기화
+  for (let s = secIdx + 1; s < SECTION_STEPS.length; s++) {
+    document.getElementById(`acc-${s}`).className = 'acc-section upcoming';
+    document.getElementById(`body-${s}`).classList.remove('open');
+    document.getElementById(`meta-${s}`).innerHTML = '';
+    document.getElementById(`fields-${s}`).innerHTML = '';
+    // 클릭 핸들러 제거 (clone 교체)
+    const hdr = document.getElementById(`acc-hdr-${s}`);
+    hdr.parentNode.replaceChild(hdr.cloneNode(true), hdr);
+  }
+
+  // 현재 섹션 재활성화
+  document.getElementById(`acc-${secIdx}`).className = 'acc-section active';
+  document.getElementById(`body-${secIdx}`).classList.add('open');
+
+  document.getElementById(`meta-${secIdx}`).innerHTML = '';
+  // 클릭 핸들러 제거
+  const hdr = document.getElementById(`acc-hdr-${secIdx}`);
+  hdr.parentNode.replaceChild(hdr.cloneNode(true), hdr);
+
+  stepIdx = idx;
+  progressEl.style.width = Math.round(idx / STEPS.length * 100) + '%';
+  stepLabelEl.textContent = `${idx + 1} / ${STEPS.length}`;
+
+  appendActiveField(idx);
+}
+
+// ── 접수완료 / 받는 분 추가 버튼 ──
+function appendReview() {
+  const lastAcc = document.getElementById(`acc-2`);
+  if (lastAcc) {
+    lastAcc.classList.remove('active');
+    lastAcc.classList.add('done');
+  }
+  document.querySelectorAll('.acc-section.done .acc-body').forEach(b => b.classList.add('open'));
+
+  if (!document.querySelector('.submit-wrap')) {
+    const wrap = document.createElement('div');
+    wrap.className = 'submit-wrap';
+    wrap.innerHTML = `
+      <div class="submit-row">
+        <button class="btn-add-rec" id="btn-add-recipient">받는 분 추가</button>
+        <button class="btn-submit" id="btn-final-submit">접수 완료</button>
+      </div>`;
+    wrap.querySelector('#btn-final-submit').addEventListener('click', showComplete);
+    wrap.querySelector('#btn-add-recipient').addEventListener('click', addRecipient);
+    document.getElementById('fields-2').appendChild(wrap);
+  }
+  document.getElementById('form-scroll').style.paddingBottom = '120px';
+}
+
+function addRecipient() {
+  document.querySelector('.submit-wrap')?.remove();
+  document.getElementById('form-scroll').style.paddingBottom = '48px';
+
+  // ── 현재 수신인 데이터 수집 ──
+  const range   = recipientRanges[recipientRanges.length - 1];
+  const s1      = range.sec1Start;
+  const s2      = range.sec2Start;
+  const name    = answers[s1]     || '';
+  const addr    = (answers[s1+1]  || '').split('\n')[0];
+  const phone   = answers[s1+2]   || '';
+  const size    = answers[s2]     || '';
+  const content = answers[s2+1]   || '';
+
+  saveRecipient(name, addr, phone);
+  // ── 이전 수신인 done-row를 컴팩트 요약으로 교체 ──
+  const fields1 = document.getElementById('fields-1');
+  [s1, s1+1, s1+2, s2, s2+1].forEach(idx => {
+    document.getElementById(`active-${idx}`)?.remove();
+  });
+
+  const summary = document.createElement('div');
+  summary.className = 'recipient-summary';
+  summary.innerHTML = `
+    <p class="rs-name">${escHtml(name)}</p>
+    <p class="rs-addr">${escHtml(addr)}</p>`;
+  fields1.appendChild(summary);
+
+  // ── acc-1 active로 리셋 ──
+  const acc1 = document.getElementById('acc-1');
+  const body1 = document.getElementById('body-1');
+  acc1.className = 'acc-section active';
+  body1.classList.add('open');
+  document.getElementById('meta-1').innerHTML = '';
+  const hdr1 = document.getElementById('acc-hdr-1');
+  hdr1.parentNode.replaceChild(hdr1.cloneNode(true), hdr1);
+
+  // ── acc-2 upcoming으로 리셋 ──
+  const acc2  = document.getElementById('acc-2');
+  const body2 = document.getElementById('body-2');
+  acc2.className = 'acc-section upcoming';
+  body2.classList.remove('open');
+  document.getElementById('meta-2').innerHTML = '';
+  const hdr2 = document.getElementById('acc-hdr-2');
+  hdr2.parentNode.replaceChild(hdr2.cloneNode(true), hdr2);
+
+  // ── 새 수신인 STEPS 추가 ──
+  const nextIdx = STEPS.length;
+  STEPS.push(
+    { section: 1, label: '이름',      placeholder: '홍길동',                   type: 'text', inputmode: 'text' },
+    { section: 1, label: '주소',      addrSearch: true },
+    { section: 1, label: '전화번호',  placeholder: '010-0000-0000',            type: 'tel',  inputmode: 'tel'  },
+    { section: 2, label: '박스 크기', sizeGroup: SIZE_OPTIONS, helpText: '잘 모르겠으면 아무거나 골라도 돼요' },
+    { section: 2, label: '내용품',    placeholder: '예: 의류, 식품, 전자기기', type: 'text', inputmode: 'text' }
+  );
+  SECTION_STEPS[1].push(nextIdx, nextIdx+1, nextIdx+2);
+  SECTION_STEPS[2].push(nextIdx+3, nextIdx+4);
+  answers.push('', '', '', '', '');
+  recipientRanges.push({ sec1Start: nextIdx, sec2Start: nextIdx+3 });
+
+  stepIdx = nextIdx;
+  stepLabelEl.textContent = `${nextIdx + 1} / ${STEPS.length}`;
+  progressEl.style.width = Math.round(nextIdx / STEPS.length * 100) + '%';
+  appendActiveField(nextIdx);
+
+  setTimeout(() => document.getElementById('acc-1').scrollIntoView({ behavior: 'smooth', block: 'start' }), 120);
+}
+
+// ── 완료 화면 ──
+function showComplete() {
+  saveSender(answers[0], answers[1], answers[2]);
+  const lr = recipientRanges[recipientRanges.length - 1];
+  saveRecipient(answers[lr.sec1Start], answers[lr.sec1Start + 1], answers[lr.sec1Start + 2]);
+  document.querySelector('.submit-wrap')?.remove();
+  const comp = document.createElement('div');
+  comp.className = 'complete-screen';
+  comp.innerHTML = `
+    <div style="width:72px;height:72px;background:var(--red);border-radius:50%;display:flex;align-items:center;justify-content:center;margin-bottom:24px;">
+      <svg width="32" height="32" viewBox="0 0 24 24" fill="none">
+        <path d="M5 12l5 5L20 7" stroke="white" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </div>
+    <p style="font-size:24px;font-weight:700;color:var(--text-1);letter-spacing:-0.5px;margin-bottom:10px;">접수 준비가 됐어요!</p>
+    <p style="font-size:15px;color:var(--text-2);line-height:1.6;letter-spacing:-0.2px;margin-bottom:48px;">우체통에 넣으시면 집배원이<br>수거 후 배송해 드려요.</p>
+    <div style="display:flex;gap:10px;width:100%;">
+      <button onclick="location.href='index.html'" style="flex:1;height:54px;background:var(--red);border:none;border-radius:14px;color:white;font-family:inherit;font-size:16px;font-weight:700;letter-spacing:-0.3px;cursor:pointer;">홈으로 돌아가기</button>
+    </div>`;
+  document.getElementById('app').appendChild(comp);
+  progressEl.style.width = '100%';
+}
+
+
+// ── 전화번호 자동 하이픈 ──
+function formatPhone(val) {
+  const n = val.replace(/\D/g, '').slice(0, 11);
+  if (n.length <= 3)  return n;
+  if (n.startsWith('02')) {
+    if (n.length <= 6)  return `${n.slice(0,2)}-${n.slice(2)}`;
+    if (n.length <= 9)  return `${n.slice(0,2)}-${n.slice(2,5)}-${n.slice(5)}`;
+    return `${n.slice(0,2)}-${n.slice(2,6)}-${n.slice(6,10)}`;
+  }
+  if (n.length <= 7)  return `${n.slice(0,3)}-${n.slice(3)}`;
+  if (n.length <= 10) return `${n.slice(0,3)}-${n.slice(3,6)}-${n.slice(6)}`;
+  return `${n.slice(0,3)}-${n.slice(3,7)}-${n.slice(7)}`;
+}
+
+// ── 유틸 ──
+function scrollToBottom() {
+  setTimeout(() => scroll.scrollTo({ top: scroll.scrollHeight, behavior: 'smooth' }), 60);
+}
+
+function scrollToSection(secIdx) {
+  setTimeout(() => {
+    document.getElementById(`acc-${secIdx}`).scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }, 200);
+}
+
+function shake(el) {
+  el.classList.remove('shake'); void el.offsetWidth;
+  el.classList.add('shake');
+  setTimeout(() => el.classList.remove('shake'), 300);
+}
+
+function escHtml(s) { return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function escAttr(s) { return String(s).replace(/"/g,'&quot;'); }
+
+// ── 뒤로가기 ──
+document.getElementById('btn-back').addEventListener('click', () => {
+  if (stepIdx > 0) editFrom(stepIdx - 1);
+  else history.back();
+});
+
+// ── 수신인 히스토리 ──
+const HISTORY_DATA = [
+  { name: '김철수', addr: '부산 해운대구 우동 456',      phone: '010-9876-5432', date: '2026-05-20' },
+  { name: '이영희', addr: '서울 서초구 강남대로 200',     phone: '010-1111-2222', date: '2026-05-01' },
+  { name: '박민준', addr: '대전 서구 둔산로 45',          phone: '010-3333-4444', date: '2026-04-10' },
+  { name: '최수아', addr: '인천 연수구 송도동 78',        phone: '010-5555-6666', date: '2026-02-14' },
+  { name: '정호진', addr: '경기 수원시 영통구 매탄로 89', phone: '010-7777-8888', date: '2025-12-20' },
+];
+let activePeriod = 1;
+
+function getHistoryAll() {
+  const saved = getSavedRecipients();
+  const extra = HISTORY_DATA.filter(h => !saved.some(s => s.name === h.name));
+  return [...saved, ...extra];
+}
+
+function openHistory() {
+  const senderName = answers[0] || _kpUser || '';
+  activePeriod = 1;
+  document.querySelectorAll('.period-chip').forEach(c => {
+    c.classList.toggle('active', c.dataset.months === '1');
+  });
+  updateHistoryTitle(senderName, 1);
+  renderHistoryList(1);
+  document.getElementById('modal-history').classList.add('active');
+}
+
+function closeHistory() {
+  document.getElementById('modal-history').classList.remove('active');
+}
+
+function updateHistoryTitle(name, months) {
+  const period = months === 0 ? '전체 기간' : `${months}개월`;
+  const nameStr = name ? `${escHtml(name)} 님이` : '내가';
+  document.getElementById('history-title').innerHTML =
+    `${period} 동안 ${nameStr}<br>보냈던 목록이에요`;
+}
+
+function renderHistoryList(months, animate = false) {
+  const all = getHistoryAll();
+  const nowMs = new Date('2026-05-31').getTime();
+  const cutoffMs = nowMs - months * 30 * 86400000;
+  const filtered = months === 0 ? all : all.filter(r => {
+    if (!r.date) return true;
+    return new Date(r.date).getTime() >= cutoffMs;
+  });
+
+  const listEl = document.getElementById('history-list');
+  const sheetEl = document.getElementById('history-sheet');
+
+  let prevHeight;
+  if (animate) {
+    prevHeight = sheetEl.offsetHeight;
+    sheetEl.style.height = prevHeight + 'px';
+    sheetEl.style.transition = 'none';
+  }
+
+  if (!filtered.length) {
+    listEl.innerHTML = `<p class="history-empty">이 기간에 보낸 내역이 없어요</p>`;
+  } else {
+    listEl.innerHTML = filtered.map(r => `
+      <div class="history-item"
+        data-name="${escAttr(r.name)}"
+        data-addr="${escAttr(r.addr || '')}"
+        data-phone="${escAttr(r.phone || '')}">
+        <div>
+          <p class="hi-name">${escHtml(r.name)}</p>
+          <p class="hi-addr">${escHtml((r.addr || '').split('\n')[0])}</p>
+        </div>
+        ${r.date ? `<span class="hi-date">${r.date.slice(5).replace('-', '.')}</span>` : ''}
+      </div>`).join('');
+  }
+
+  if (animate) {
+    sheetEl.style.height = 'auto';
+    const newHeight = sheetEl.offsetHeight;
+    sheetEl.style.height = prevHeight + 'px';
+    void sheetEl.offsetHeight; // force reflow
+    sheetEl.style.transition = 'transform 380ms cubic-bezier(0.25, 1, 0.5, 1), opacity 380ms ease, height 320ms cubic-bezier(0.25, 1, 0.5, 1)';
+    sheetEl.style.height = newHeight + 'px';
+
+    clearTimeout(sheetEl._heightTimer);
+    sheetEl._heightTimer = setTimeout(() => {
+      sheetEl.style.height = '';
+      sheetEl.style.transition = '';
+    }, 320);
+  }
+
+  listEl.querySelectorAll('.history-item').forEach(item => {
+    item.addEventListener('click', () => {
+      selectRecipient({ name: item.dataset.name, addr: item.dataset.addr, phone: item.dataset.phone });
+      closeHistory();
+    });
+  });
+}
+
+document.getElementById('modal-history').addEventListener('click', e => {
+  if (e.target === document.getElementById('modal-history')) closeHistory();
+});
+
+document.getElementById('history-close-btn').addEventListener('click', closeHistory);
+
+document.querySelectorAll('.period-chip').forEach(chip => {
+  chip.addEventListener('click', function () {
+    document.querySelectorAll('.period-chip').forEach(c => c.classList.remove('active'));
+    this.classList.add('active');
+    activePeriod = parseInt(this.dataset.months);
+    updateHistoryTitle(answers[0] || _kpUser || '', activePeriod);
+    renderHistoryList(activePeriod, true); // height animation true
+  });
+});
+
+// ── 최근 받는 사람 ──
+const MOCK_RECIPIENTS = [
+  { name: '김철수', addr: '부산 해운대구 우동 456', phone: '010-9876-5432' },
+];
+
+function getSavedRecipients() {
+  const saved = JSON.parse(localStorage.getItem('kp_recipients') || '[]');
+  return saved.length ? saved : MOCK_RECIPIENTS;
+}
+
+function saveRecipient(name, addr, phone) {
+  if (!name) return;
+  const list = JSON.parse(localStorage.getItem('kp_recipients') || '[]')
+    .filter(r => !(r.name === name && r.addr === addr));
+  list.unshift({ name, addr, phone });
+  localStorage.setItem('kp_recipients', JSON.stringify(list.slice(0, 5)));
+}
+
+function showRecipientHint() {
+  const wrap = document.getElementById('recipient-recall-wrap');
+  if (!wrap || wrap.children.length) return;
+  const recipients = getSavedRecipients();
+  if (!recipients.length) return;
+
+  const label = `보냈던 정보가 있어요`;
+
+  const btn = document.createElement('button');
+  btn.className = 'sender-recall-btn';
+  btn.innerHTML = `${label}<svg width="5" height="9" viewBox="0 0 5 9" fill="none">
+    <path d="M1 1l3 3.5L1 8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+  </svg>`;
+  btn.type = 'button';
+  btn.addEventListener('click', openHistory);
+  wrap.appendChild(btn);
+}
+
+function selectRecipient(r) {
+  document.getElementById('recipient-recall-wrap').innerHTML = '';
+  const range  = recipientRanges[recipientRanges.length - 1];
+  const s1     = range.sec1Start;
+
+  answers[s1]   = r.name;
+  answers[s1+1] = r.addr || '';
+  answers[s1+2] = r.phone || '';
+
+  [s1, s1+1, s1+2].forEach(idx => {
+    _doneSet.add(idx);
+    let el = document.getElementById(`active-${idx}`);
+    if (!el) {
+      el = document.createElement('div');
+      el.className = 'field-active';
+      el.id = `active-${idx}`;
+      document.getElementById('fields-1').appendChild(el);
+    }
+    el.classList.add('done');
+    const val = escHtml((answers[idx] || '').split('\n')[0]);
+    el.innerHTML = `
+      <div class="done-row" style="animation:none;">
+        <span class="done-row-label">${STEPS[idx].label}</span>
+        <span class="done-row-value">${val}</span>
+      </div>`;
+    setTimeout(() => el.addEventListener('click', handleDoneClick), 0);
+  });
+
+  const nextStep = range.sec2Start;
+  stepIdx = nextStep;
+  progressEl.style.width = Math.round(nextStep / STEPS.length * 100) + '%';
+  stepLabelEl.textContent = `${nextStep + 1} / ${STEPS.length}`;
+  transitionSection(1, 2, nextStep);
+}
+
+// ── 최근 보낸 사람 ──
+const _kpUser = localStorage.getItem('kp_user');
+const MOCK_SENDERS = _kpUser
+  ? [{ name: _kpUser, addr: '서울 강남구 역삼로 123', phone: '010-1234-5678' }]
+  : [{ name: '유승현', addr: '서울 강남구 역삼로 123', phone: '010-1234-5678' }];
+
+function getSavedSenders() {
+  const saved = JSON.parse(localStorage.getItem('kp_senders') || '[]');
+  return saved.length ? saved : MOCK_SENDERS;
+}
+
+function saveSender(name, addr, phone) {
+  const list = JSON.parse(localStorage.getItem('kp_senders') || '[]')
+    .filter(s => !(s.name === name && s.addr === addr));
+  list.unshift({ name, addr, phone });
+  localStorage.setItem('kp_senders', JSON.stringify(list.slice(0, 3)));
+}
+
+function showSenderChips() {
+  const senders = getSavedSenders();
+  if (!senders.length) return;
+
+  const recent = senders[0];
+  const label = recent.name
+    ? `${escHtml(recent.name)} 님 정보로 채울게요`
+    : '이전에 보낸 정보 그대로 쓸게요';
+
+  const btn = document.createElement('button');
+  btn.id = 'recent-sender-chips';
+  btn.className = 'sender-recall-btn';
+  btn.innerHTML = `${label}
+    <svg width="5" height="9" viewBox="0 0 5 9" fill="none">
+      <path d="M1 1l3 3.5L1 8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>`;
+  btn.type = 'button';
+  btn.addEventListener('click', () => selectSender(recent));
+
+  document.getElementById('sender-recall-wrap').appendChild(btn);
+}
+
+function selectSender(s) {
+  document.getElementById('recent-sender-chips')?.remove();
+
+  answers[0] = s.name;
+  answers[1] = s.addr || '';
+  answers[2] = s.phone || '';
+
+  SECTION_STEPS[0].forEach(idx => {
+    _doneSet.add(idx);
+    let el = document.getElementById(`active-${idx}`);
+    if (!el) {
+      el = document.createElement('div');
+      el.className = 'field-active';
+      el.id = `active-${idx}`;
+      document.getElementById('fields-0').appendChild(el);
+    }
+    el.classList.add('done');
+    const val = escHtml((answers[idx] || '').split('\n')[0]);
+    el.innerHTML = `
+      <div class="done-row" style="animation:none;">
+        <span class="done-row-label">${STEPS[idx].label}</span>
+        <span class="done-row-value">${val}</span>
+      </div>`;
+    setTimeout(() => el.addEventListener('click', handleDoneClick), 0);
+  });
+
+  const nextStep = SECTION_STEPS[1][0];
+  stepIdx = nextStep;
+  progressEl.style.width = Math.round(nextStep / STEPS.length * 100) + '%';
+  stepLabelEl.textContent = `${nextStep + 1} / ${STEPS.length}`;
+  setTimeout(() => transitionSection(0, 1, nextStep), 700);
+}
+
+// ── 초기화 ──
+progressEl.style.transition = 'none';
+progressEl.style.width = `${(1 / STEPS.length) * 100}%`;
+setTimeout(() => { progressEl.style.transition = ''; }, 50);
+showSenderChips();
+appendActiveField(0);
+</script>
+</body>
+</html>

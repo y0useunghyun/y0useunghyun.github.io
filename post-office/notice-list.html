@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>공지사항</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="app">
+    <!-- 상태바 -->
+    <div class="status-bar">
+      <span class="sb-time" id="sb-time">9:41</span>
+      <div class="sb-right">
+        <svg class="sb-signal" viewBox="0 0 19 13" fill="none">
+          <rect x="0"  y="9"  width="3.2" height="4"  rx="0.7" fill="currentColor"/>
+          <rect x="5"  y="6"  width="3.2" height="7"  rx="0.7" fill="currentColor"/>
+          <rect x="10" y="3"  width="3.2" height="10" rx="0.7" fill="currentColor"/>
+          <rect x="15" y="0"  width="3.2" height="13" rx="0.7" fill="currentColor" opacity="0.28"/>
+        </svg>
+        <span class="sb-network">5G</span>
+        <div class="sb-battery">
+          <div class="sb-battery-body">
+            <div class="sb-battery-fill" id="sb-battery-fill" style="width:70%"></div>
+            <span class="sb-battery-pct" id="sb-battery-pct">70</span>
+          </div>
+          <div class="sb-battery-cap"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 헤더 -->
+    <header class="header">
+      <button class="hdr-btn" id="btn-back" onclick="history.back()">
+        <svg width="10" height="18" viewBox="0 0 10 18" fill="none">
+          <path d="M9 1L1 9L9 17" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </button>
+      <span class="header-title">공지사항</span>
+      <div style="width: 24px;"></div> <!-- 우측 여백 맞춤 -->
+    </header>
+
+    <!-- 스크롤 리스트 -->
+    <div class="content nl-content">
+      <ul class="notice-list">
+        <li class="notice-item" onclick="location.href='notice-detail.html'">
+          <div class="notice-content">
+            <p class="notice-title">[안내] 추석 연휴 배송 일정 안내</p>
+            <span class="notice-date">2026.05.20</span>
+          </div>
+          <svg class="notice-chevron" width="10" height="14" viewBox="0 0 10 14" fill="none">
+            <path d="M3 2l5 5-5 5" stroke="#C8CDD4" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </li>
+        <li class="notice-item" onclick="location.href='notice-detail.html'">
+          <div class="notice-content">
+            <p class="notice-title">국내소포 요금 인상 안내</p>
+            <span class="notice-date">2026.05.15</span>
+          </div>
+          <svg class="notice-chevron" width="10" height="14" viewBox="0 0 10 14" fill="none">
+            <path d="M3 2l5 5-5 5" stroke="#C8CDD4" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </li>
+        <li class="notice-item" onclick="location.href='notice-detail.html'">
+          <div class="notice-content">
+            <p class="notice-title">간편사전접수 서비스 이용 시간 변경</p>
+            <span class="notice-date">2026.05.10</span>
+          </div>
+          <svg class="notice-chevron" width="10" height="14" viewBox="0 0 10 14" fill="none">
+            <path d="M3 2l5 5-5 5" stroke="#C8CDD4" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </li>
+        <li class="notice-item" onclick="location.href='notice-detail.html'">
+          <div class="notice-content">
+            <p class="notice-title">[이벤트] 소포 보내고 사은품 받자!</p>
+            <span class="notice-date">2026.04.28</span>
+          </div>
+          <svg class="notice-chevron" width="10" height="14" viewBox="0 0 10 14" fill="none">
+            <path d="M3 2l5 5-5 5" stroke="#C8CDD4" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </li>
+        <li class="notice-item" onclick="location.href='notice-detail.html'">
+          <div class="notice-content">
+            <p class="notice-title">시스템 점검 안내 (04/25)</p>
+            <span class="notice-date">2026.04.20</span>
+          </div>
+          <svg class="notice-chevron" width="10" height="14" viewBox="0 0 10 14" fill="none">
+            <path d="M3 2l5 5-5 5" stroke="#C8CDD4" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </li>
+        <li class="notice-item" onclick="location.href='notice-detail.html'" style="border-bottom:none">
+          <div class="notice-content">
+            <p class="notice-title">2026년 우체국 신규 서비스 오픈 안내</p>
+            <span class="notice-date">2026.04.10</span>
+          </div>
+          <svg class="notice-chevron" width="10" height="14" viewBox="0 0 10 14" fill="none">
+            <path d="M3 2l5 5-5 5" stroke="#C8CDD4" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </li>
+      </ul>
+    </div>
+
+  </div>
+  <script>
+    // 시계
+    (function () {
+      function tick() {
+        const d = new Date();
+        document.getElementById('sb-time').textContent =
+          `${d.getHours()}:${String(d.getMinutes()).padStart(2, '0')}`;
+      }
+      tick(); setInterval(tick, 1000);
+    })();
+    // 배터리
+    if ('getBattery' in navigator) {
+      navigator.getBattery().then(b => {
+        const set = l => {
+          const p = Math.round(l * 100);
+          document.getElementById('sb-battery-fill').style.width = p + '%';
+          document.getElementById('sb-battery-pct').textContent = p;
+        };
+        set(b.level); b.addEventListener('levelchange', () => set(b.level));
+      });
+    }
+  </script>
+</body>
+</html>

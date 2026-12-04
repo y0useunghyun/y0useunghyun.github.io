@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>포스트오피스</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="app">
+
+    <!-- 상태바 -->
+    <div class="status-bar">
+      <span class="sb-time" id="sb-time">9:41</span>
+      <div class="sb-right">
+        <svg class="sb-signal" viewBox="0 0 19 13" fill="none">
+          <rect x="0"  y="9"  width="3.2" height="4"  rx="0.7" fill="currentColor"/>
+          <rect x="5"  y="6"  width="3.2" height="7"  rx="0.7" fill="currentColor"/>
+          <rect x="10" y="3"  width="3.2" height="10" rx="0.7" fill="currentColor"/>
+          <rect x="15" y="0"  width="3.2" height="13" rx="0.7" fill="currentColor" opacity="0.28"/>
+        </svg>
+        <span class="sb-network">5G</span>
+        <div class="sb-battery">
+          <div class="sb-battery-body">
+            <div class="sb-battery-fill" id="sb-battery-fill" style="width:70%"></div>
+            <span class="sb-battery-pct" id="sb-battery-pct">70</span>
+          </div>
+          <div class="sb-battery-cap"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 헤더 -->
+    <header class="header" id="header">
+      <button class="hdr-btn" id="btn-alarm">
+        알림
+        <span class="alarm-dot" id="alarm-dot"></span>
+      </button>
+      <div class="hdr-logo" id="hdr-logo" style="cursor:pointer;">
+        <img src="https://upload.wikimedia.org/wikipedia/commons/a/ab/Emblem_of_Korea_Post.svg"
+          alt="Korea Post">
+      </div>
+      <button class="hdr-btn" id="btn-login">로그인</button>
+    </header>
+
+    <!-- 탭 패널 래퍼 -->
+    <div class="tab-panels">
+
+      <!-- 홈 탭 v2 -->
+      <div id="tab-home" class="tab-panel active">
+        <main class="content content-v2">
+
+          <!-- 인사말 -->
+          <div class="greeting-text-v2" id="greeting-text">
+            <strong>고객님,</strong><br>오늘도 행복한 하루 되세요!
+          </div>
+
+          <!-- 간편사전접수 (MVP 히어로) -->
+          <div class="card-red card-red-v2" id="card-preregister">
+            <div class="card-red-text">
+              <h2>간편사전접수</h2>
+              <p>앱에서 미리 접수하고<br>우체통에 넣으면 끝</p>
+            </div>
+            <div class="card-red-imgs">
+              <button class="img-box">
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none">
+                  <path d="M20 7H4C2.9 7 2 7.9 2 9V19C2 20.1 2.9 21 4 21H20C21.1 21 22 20.1 22 19V9C22 7.9 21.1 7 20 7Z" stroke="white" stroke-width="1.6" stroke-linejoin="round"/>
+                  <path d="M16 7L12 3L8 7" stroke="white" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+                  <path d="M2 12H22" stroke="white" stroke-width="1.6"/>
+                  <path d="M9 12V17" stroke="white" stroke-width="1.6" stroke-linecap="round"/>
+                  <path d="M15 12V17" stroke="white" stroke-width="1.6" stroke-linecap="round"/>
+                </svg>
+                <span>국내소포접수</span>
+              </button>
+              <button class="img-box">
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none">
+                  <circle cx="12" cy="12" r="9" stroke="white" stroke-width="1.6"/>
+                  <path d="M3 12H21" stroke="white" stroke-width="1.6" stroke-linecap="round"/>
+                  <path d="M12 3C12 3 8 7.5 8 12C8 16.5 12 21 12 21" stroke="white" stroke-width="1.6" stroke-linecap="round"/>
+                  <path d="M12 3C12 3 16 7.5 16 12C16 16.5 12 21 12 21" stroke="white" stroke-width="1.6" stroke-linecap="round"/>
+                </svg>
+                <span>EMS 국제우편</span>
+              </button>
+              <button class="img-box">
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none">
+                  <rect x="2" y="5" width="20" height="14" rx="2" stroke="white" stroke-width="1.6"/>
+                  <path d="M2 8L12 14L22 8" stroke="white" stroke-width="1.6" stroke-linecap="round"/>
+                </svg>
+                <span>등기통상</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- 방문예약 + 배송현황 (카드 없이) -->
+          <div class="flat-row">
+            <button class="flat-item" id="card-visit">
+              <strong>방문 예약</strong>
+              <span>집배원 방문</span>
+            </button>
+            <div class="flat-divider"></div>
+            <button class="flat-item" id="card-tracking">
+              <strong>배송 현황</strong>
+              <span>운송장 번호로 조회</span>
+            </button>
+          </div>
+
+          <!-- 공지사항 (카드 없이) -->
+          <ul class="flat-notice-list">
+            <li class="flat-notice-item" onclick="location.href='notice-detail.html'">
+              <div class="notice-content">
+                <p class="notice-title">[안내] 추석 연휴 배송 일정 안내</p>
+                <span class="notice-date">2026.05.20</span>
+              </div>
+              <svg width="7" height="12" viewBox="0 0 7 12" fill="none">
+                <path d="M1 1l5 5-5 5" stroke="#C8CDD4" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </li>
+            <li class="flat-notice-item" onclick="location.href='notice-detail.html'">
+              <div class="notice-content">
+                <p class="notice-title">국내소포 요금 인상 안내</p>
+                <span class="notice-date">2026.05.15</span>
+              </div>
+              <svg width="7" height="12" viewBox="0 0 7 12" fill="none">
+                <path d="M1 1l5 5-5 5" stroke="#C8CDD4" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </li>
+            <li class="flat-notice-item" style="border-bottom:none;" onclick="location.href='notice-detail.html'">
+              <div class="notice-content">
+                <p class="notice-title">간편사전접수 서비스 이용 시간 변경</p>
+                <span class="notice-date">2026.05.10</span>
+              </div>
+              <svg width="7" height="12" viewBox="0 0 7 12" fill="none">
+                <path d="M1 1l5 5-5 5" stroke="#C8CDD4" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </li>
+          </ul>
+
+        </main>
+      </div>
+
+      <!-- 우체국 찾기 탭 -->
+      <div id="tab-map" class="tab-panel">
+        <div class="map-area">
+          <div class="map-grid"></div>
+          <div class="map-pin-wrap">
+            <svg width="32" height="40" viewBox="0 0 32 40" fill="none">
+              <path d="M16 0C7.163 0 0 7.163 0 16C0 27 16 40 16 40C16 40 32 27 32 16C32 7.163 24.837 0 16 0Z" fill="#E9002B"/>
+              <circle cx="16" cy="16" r="7" fill="white"/>
+            </svg>
+          </div>
+          <div class="map-my-location">현재 위치</div>
+        </div>
+        <div class="map-search-wrap">
+          <div class="map-search-inner">
+            <svg class="map-search-icon" width="16" height="16" viewBox="0 0 16 16" fill="none">
+              <circle cx="7" cy="7" r="5.5" stroke="currentColor" stroke-width="1.5"/>
+              <path d="M11 11l3 3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+            </svg>
+            <input id="po-search" class="map-search-input" type="search" placeholder="우체국 이름 또는 주소 검색" autocomplete="off">
+            <button id="po-search-clear" class="map-search-clear" aria-label="지우기">
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                <circle cx="8" cy="8" r="7" fill="#C4CAD4"/>
+                <path d="M5.5 5.5l5 5M10.5 5.5l-5 5" stroke="white" stroke-width="1.4" stroke-linecap="round"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+        <div class="po-scroll">
+          <div class="po-list-hdr">
+            <span class="po-list-title">가까운 우체국</span>
+            <span id="po-count" class="po-count">3곳</span>
+          </div>
+          <div class="po-item" data-name="강남우체국" data-addr="서울 강남구 테헤란로 212">
+            <div class="po-item-left">
+              <div class="po-name-row">
+                <span class="po-name">강남우체국</span>
+                <span class="po-badge open">영업중</span>
+              </div>
+              <span class="po-addr">서울 강남구 테헤란로 212</span>
+              <span class="po-hours">평일 09:00 ~ 18:00</span>
+            </div>
+            <span class="po-dist">350m</span>
+          </div>
+          <div class="po-item" data-name="논현우체국" data-addr="서울 강남구 학동로 305">
+            <div class="po-item-left">
+              <div class="po-name-row">
+                <span class="po-name">논현우체국</span>
+                <span class="po-badge open">영업중</span>
+              </div>
+              <span class="po-addr">서울 강남구 학동로 305</span>
+              <span class="po-hours">평일 09:00 ~ 18:00</span>
+            </div>
+            <span class="po-dist">780m</span>
+          </div>
+          <div class="po-item" data-name="역삼우체국" data-addr="서울 강남구 역삼로 169">
+            <div class="po-item-left">
+              <div class="po-name-row">
+                <span class="po-name">역삼우체국</span>
+                <span class="po-badge closed">영업종료</span>
+              </div>
+              <span class="po-addr">서울 강남구 역삼로 169</span>
+              <span class="po-hours">평일 09:00 ~ 18:00</span>
+            </div>
+            <span class="po-dist">1.2km</span>
+          </div>
+          <p id="po-no-result" class="po-no-result">검색 결과가 없어요</p>
+        </div>
+      </div>
+
+      <!-- 우편함 탭 -->
+      <div id="tab-mailbox" class="tab-panel" style="position:relative;">
+        <div class="mb-tabs">
+          <button class="mb-tab active" data-list="incoming">받는 우편물</button>
+          <button class="mb-tab" data-list="outgoing">보낸 우편물</button>
+        </div>
+        <div class="mb-scroll" id="mb-scroll">
+          <div id="list-incoming" class="mb-list active"></div>
+          <div id="list-outgoing" class="mb-list"></div>
+        </div>
+        <!-- 상세 패널 -->
+        <div class="detail-panel" id="detail-panel">
+          <div class="dp-header">
+            <button class="dp-back" id="dp-back">
+              <svg width="10" height="18" viewBox="0 0 10 18" fill="none">
+                <path d="M9 1L1 9L9 17" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </button>
+            <span class="dp-title" id="dp-title">배송 상세</span>
+          </div>
+          <div class="dp-scroll" id="dp-scroll"></div>
+        </div>
+      </div>
+
+      <!-- 마이페이지 탭 -->
+      <div id="tab-mypage" class="tab-panel">
+        <div class="mypage-scroll">
+
+          <!-- 프로필 -->
+          <div class="my-profile-card">
+            <div class="my-avatar-lg" id="my-avatar-lg">유</div>
+            <div class="my-profile-info">
+              <p class="my-profile-name" id="my-profile-name">유승현</p>
+              <p class="my-profile-sub">일반 회원</p>
+            </div>
+            <button class="my-profile-edit">수정</button>
+          </div>
+
+          <!-- 메뉴 -->
+          <div class="my-menu-group">
+            <button class="my-menu-item">
+              <span class="my-menu-label">저장된 주소</span>
+              <svg class="my-menu-chevron" width="7" height="12" viewBox="0 0 7 12" fill="none">
+                <path d="M1 1l5 5-5 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </button>
+            <div class="my-menu-sep"></div>
+            <button class="my-menu-item">
+              <span class="my-menu-label">내 정보 수정</span>
+              <svg class="my-menu-chevron" width="7" height="12" viewBox="0 0 7 12" fill="none">
+                <path d="M1 1l5 5-5 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </button>
+            <div class="my-menu-sep"></div>
+            <button class="my-menu-item">
+              <span class="my-menu-label">AI 상담</span>
+              <svg class="my-menu-chevron" width="7" height="12" viewBox="0 0 7 12" fill="none">
+                <path d="M1 1l5 5-5 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </button>
+            <div class="my-menu-sep"></div>
+            <button class="my-menu-item">
+              <span class="my-menu-label">고객센터</span>
+              <svg class="my-menu-chevron" width="7" height="12" viewBox="0 0 7 12" fill="none">
+                <path d="M1 1l5 5-5 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </button>
+            <div class="my-menu-sep"></div>
+            <button class="my-menu-item">
+              <span class="my-menu-label">알림 설정</span>
+              <svg class="my-menu-chevron" width="7" height="12" viewBox="0 0 7 12" fill="none">
+                <path d="M1 1l5 5-5 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </button>
+          </div>
+
+          <!-- 로그아웃 -->
+          <button class="my-logout-btn" id="btn-logout">로그아웃</button>
+
+        </div>
+      </div>
+
+    </div><!-- /.tab-panels -->
+
+    <!-- 하단 탭 바 -->
+    <nav class="bottom-nav" id="bottom-nav">
+      <button class="nav-item active" data-tab="home">
+        <svg class="nav-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+          <polyline points="9 22 9 12 15 12 15 22"></polyline>
+        </svg>
+        <span>홈</span>
+      </button>
+      <button class="nav-item" data-tab="map">
+        <svg class="nav-icon" width="20" height="20" viewBox="0 0 24 24" fill="none">
+          <path d="M21 10C21 17 12 23 12 23C12 23 3 17 3 10C3 7.61305 3.94821 5.32387 5.63604 3.63604C7.32387 1.94821 9.61305 1 12 1C14.3869 1 16.6761 1.94821 18.364 3.63604C20.0518 5.32387 21 7.61305 21 10Z" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="12" cy="10" r="3" stroke="currentColor" stroke-width="2.2"/>
+        </svg>
+        <span>우체국 찾기</span>
+      </button>
+      <button class="nav-item" data-tab="mailbox">
+        <svg class="nav-icon" width="20" height="16" viewBox="0 0 20 16" fill="none">
+          <path d="M2 16C1.45 16 0.979333 15.8043 0.588 15.413C0.196667 15.0217 0.000666667 14.5507 0 14V2C0 1.45 0.196 0.979333 0.588 0.588C0.98 0.196666 1.45067 0.000666667 2 0H18C18.55 0 19.021 0.196 19.413 0.588C19.805 0.98 20.0007 1.45067 20 2V14C20 14.55 19.8043 15.021 19.413 15.413C19.0217 15.805 18.5507 16.0007 18 16H2ZM10 9L2 4V14H18V4L10 9ZM10 7L18 2H2L10 7ZM2 4V2V14V4Z" fill="currentColor"/>
+        </svg>
+        <span>우편함</span>
+      </button>
+      <button class="nav-item" data-tab="mypage">
+        <svg class="nav-icon" width="20" height="20" viewBox="0 0 24 24" fill="none">
+          <circle cx="12" cy="8" r="4" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+          <path d="M4 20C4 17 7.58 14 12 14C16.42 14 20 17 20 20" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+        </svg>
+        <span>마이페이지</span>
+      </button>
+    </nav>
+
+    <!-- 알림 바텀시트 -->
+    <div class="modal-overlay" id="modal-alarm">
+      <div class="modal-sheet modal-sheet--noti" id="alarm-sheet">
+        <div class="modal-handle"></div>
+        <div class="noti-sheet-hdr">
+          <p class="noti-sheet-title">알림</p>
+          <button class="btn-read-all" id="btn-read-all">모두 읽음</button>
+        </div>
+        <div class="noti-list" id="noti-list">
+          <!-- 미읽음 -->
+          <div class="noti-item unread">
+            <span class="noti-unread-mark"></span>
+            <div class="noti-icon red">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+                <path d="M5 12H3L12 3l9 9h-2v8a1 1 0 01-1 1H6a1 1 0 01-1-1v-8z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>
+                <path d="M9 21v-9h6v9" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>
+              </svg>
+            </div>
+            <div class="noti-content">
+              <div class="noti-title-row">
+                <p class="noti-title">국제소포 배송이 시작됐어요</p>
+                <span class="noti-time">방금 전</span>
+              </div>
+              <p class="noti-desc">미국 뉴욕발 소포가 국내배송 중이에요</p>
+            </div>
+          </div>
+          <!-- 미읽음 -->
+          <div class="noti-item unread">
+            <span class="noti-unread-mark"></span>
+            <div class="noti-icon green">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+                <path d="M9 12l2 2 4-4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" stroke="currentColor" stroke-width="1.7"/>
+              </svg>
+            </div>
+            <div class="noti-content">
+              <div class="noti-title-row">
+                <p class="noti-title">사전접수가 완료됐어요</p>
+                <span class="noti-time">1시간 전</span>
+              </div>
+              <p class="noti-desc">내일 방문 시 바로 접수할 수 있어요</p>
+            </div>
+          </div>
+          <!-- 읽음 -->
+          <div class="noti-item">
+            <div class="noti-icon gray">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+                <path d="M20 7H4C2.9 7 2 7.9 2 9v10c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V9c0-1.1-.9-2-2-2z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
+                <path d="M16 7l-4-4-4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </div>
+            <div class="noti-content">
+              <div class="noti-title-row">
+                <p class="noti-title">국내소포 배송이 완료됐어요</p>
+                <span class="noti-time">어제</span>
+              </div>
+              <p class="noti-desc">부산발 소포가 강남구 자택에 배송됐어요</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 국내소포 사이즈 안내 바텀시트 -->
+    <div class="modal-overlay" id="modal-parcel">
+      <div class="modal-sheet">
+        <div class="modal-handle"></div>
+        <svg width="40" height="40" viewBox="0 0 24 24" fill="none" class="modal-icon-svg">
+          <path d="M20 7H4C2.9 7 2 7.9 2 9V19C2 20.1 2.9 21 4 21H20C21.1 21 22 20.1 22 19V9C22 7.9 21.1 7 20 7Z" stroke="#E9002B" stroke-width="1.6" stroke-linejoin="round"/>
+          <path d="M16 7L12 3L8 7" stroke="#E9002B" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M2 12H22" stroke="#E9002B" stroke-width="1.6"/>
+          <path d="M9 12V17" stroke="#E9002B" stroke-width="1.6" stroke-linecap="round"/>
+          <path d="M15 12V17" stroke="#E9002B" stroke-width="1.6" stroke-linecap="round"/>
+        </svg>
+        <h3 class="modal-title">이 크기까지 보낼 수 있어요</h3>
+        <p class="modal-desc">초과하면 우체국에서 접수가 어려울 수 있어요</p>
+        <ul class="modal-list">
+          <li class="modal-list-item">
+            <span class="modal-label">무게</span>
+            <span class="modal-value">30kg 이하</span>
+          </li>
+          <li class="modal-list-item">
+            <span class="modal-label">세 변의 합</span>
+            <span class="modal-value">160cm 이하</span>
+          </li>
+          <li class="modal-list-item">
+            <span class="modal-label">가장 긴 변</span>
+            <span class="modal-value">100cm 이하</span>
+          </li>
+        </ul>
+        <button class="modal-btn" id="modal-parcel-confirm">확인했어요</button>
+      </div>
+    </div>
+
+  </div>
+  <script src="app.js"></script>
+  <script>
+    // v2: 국내소포접수 → 모달 없이 바로 preregister-v2.html
+    document.querySelectorAll('.img-box').forEach(btn => {
+      if (btn.querySelector('span')?.textContent.trim() === '국내소포접수') {
+        btn.replaceWith(btn.cloneNode(true)); // 기존 이벤트 제거
+      }
+    });
+    document.querySelectorAll('.img-box').forEach(btn => {
+      if (btn.querySelector('span')?.textContent.trim() === '국내소포접수') {
+        btn.addEventListener('click', () => {
+          window.location.href = 'preregister-v2.html';
+        });
+      }
+    });
+  </script>
+</body>
+</html>

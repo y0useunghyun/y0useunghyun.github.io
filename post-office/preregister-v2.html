@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>사전접수 — 우체국</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.css">
+  <script src="//t1.daumcdn.net/mapjsapi/bundle/postcode/prod/postcode.v2.js"></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+    :root {
+      --red:         #E9002B;
+      --red-dark:    #C40024;
+      --text-1:      #191F28;
+      --text-2:      #6B7684;
+      --text-3:      #B0B8C1;
+      --bg-surface:  #F7F8FA;
+      --border:      #E5E8EB;
+      --ease-out:    cubic-bezier(0.22, 1, 0.36, 1);
+      --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    body {
+      font-family: 'Pretendard', -apple-system, 'Apple SD Gothic Neo', sans-serif;
+      background: #ffffff;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      padding: 28px 0 40px;
+    }
+
+    #app {
+      width: 402px;
+      height: 874px;
+      background: white;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      border-radius: 44px;
+      box-shadow:
+        0 0 0 10px #1c1c1e,
+        0 0 0 11px #3a3a3c,
+        0 40px 80px rgba(0,0,0,0.45);
+      position: relative;
+    }
+
+    /* ── 상태바 ── */
+    .status-bar {
+      flex-shrink: 0;
+      height: 50px;
+      padding: 0 22px 0 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: white;
+    }
+    .sb-time { font-size: 16px; font-weight: 700; letter-spacing: -0.5px; color: var(--text-1); }
+    .sb-right { display: flex; align-items: center; gap: 5px; }
+    .sb-signal { width: 19px; height: 13px; color: var(--text-1); margin-right: 1px; }
+    .sb-network { font-size: 13px; font-weight: 700; color: var(--text-1); letter-spacing: -0.3px; }
+    .sb-battery { display: flex; align-items: center; margin-left: 2px; }
+    .sb-battery-body {
+      width: 28px; height: 14px;
+      border: 1.6px solid rgba(0,0,0,0.35);
+      border-radius: 4px; padding: 1.5px;
+      position: relative; display: flex; align-items: center; overflow: hidden;
+    }
+    .sb-battery-fill {
+      position: absolute; left: 1.5px; top: 1.5px; bottom: 1.5px;
+      background: var(--text-1); border-radius: 2px;
+    }
+    .sb-battery-cap { width: 3px; height: 6px; background: rgba(0,0,0,0.35); border-radius: 0 1.5px 1.5px 0; margin-left: 1px; }
+
+    /* ── 헤더 ── */
+    .pr-header {
+      flex-shrink: 0;
+      height: 56px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 20px;
+      background: white;
+    }
+
+    .btn-back {
+      width: 36px; height: 36px;
+      display: flex; align-items: center; justify-content: center;
+      background: none; border: none; cursor: pointer;
+      color: var(--text-1);
+      transition: opacity 120ms ease;
+    }
+    .btn-back:active { opacity: 0.4; }
+    
+    .header-title {
+      position: absolute; left: 50%; transform: translateX(-50%);
+      font-size: 17px; font-weight: 800; letter-spacing: -0.4px; color: var(--text-1);
+    }
+
+    .pr-step-label {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-3);
+      letter-spacing: -0.2px;
+    }
+
+    .btn-skip {
+      font-size: 14px; font-weight: 600;
+      color: var(--text-3);
+      background: none; border: none;
+      font-family: inherit; cursor: pointer;
+      padding: 4px;
+      transition: color 120ms ease;
+      visibility: hidden;
+    }
+
+    /* ── 프로그레스 바 ── */
+    .pr-progress {
+      flex-shrink: 0;
+      height: 3px;
+      background: var(--bg-surface);
+    }
+    .pr-progress-fill {
+      height: 100%;
+      background: var(--red);
+      transition: width 400ms var(--ease-out);
+    }
+
+    /* ── 슬라이드 래퍼 ── */
+    .slides-wrap {
+      flex: 1;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .slides-track {
+      display: flex;
+      height: 100%;
+      transition: transform 420ms var(--ease-out);
+    }
+
+    /* ── 각 슬라이드 ── */
+    .slide {
+      flex-shrink: 0;
+      width: 402px;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      padding: 0 28px;
+    }
+
+    /* 섹션 구분 라벨 */
+    .slide-section {
+      margin-top: 48px;
+      margin-bottom: 8px;
+      font-size: 17px; /* 15px -> 17px */
+      font-weight: 700;
+      color: var(--red);
+      letter-spacing: 0.1px;
+    }
+
+    /* 질문 텍스트 */
+    .slide-question {
+      font-size: 30px; /* 28px -> 30px */
+      font-weight: 800;
+      color: var(--text-1);
+      letter-spacing: -0.8px;
+      line-height: 1.4;
+      margin-bottom: 40px;
+    }
+
+    /* 입력 필드 */
+    .slide-input {
+      width: 100%;
+      height: 64px; /* 60px -> 64px */
+      background: var(--bg-surface);
+      border: 2px solid var(--border);
+      border-radius: 16px;
+      padding: 0 20px;
+      font-family: 'Pretendard', sans-serif;
+      font-size: 22px; /* 20px -> 22px */
+      font-weight: 500;
+      color: var(--text-1);
+      letter-spacing: -0.3px;
+      outline: none;
+      transition: border-color 200ms ease, background 200ms ease;
+    }
+    .slide-input::placeholder { color: var(--text-3); }
+    .slide-input:focus {
+      border-color: var(--red);
+      background: white;
+    }
+
+    /* 주소 버튼 */
+    .addr-btn {
+      width: 100%;
+      height: 64px; /* 60px -> 64px */
+      background: var(--bg-surface);
+      border: 2px solid var(--border);
+      border-radius: 16px;
+      padding: 0 20px;
+      font-family: 'Pretendard', sans-serif;
+      font-size: 20px; /* 18px -> 20px */
+      font-weight: 500;
+      color: var(--text-3);
+      letter-spacing: -0.3px;
+      text-align: left;
+      cursor: pointer;
+      transition: border-color 200ms ease, background 200ms ease;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .addr-btn.filled {
+      color: var(--text-1);
+      border-color: var(--red);
+      background: white;
+    }
+    .addr-btn-text { flex: 1; }
+
+    .addr-detail {
+      margin-top: 12px;
+      width: 100%;
+      height: 58px; /* 54px -> 58px */
+      background: var(--bg-surface);
+      border: 2px solid var(--border);
+      border-radius: 14px;
+      padding: 0 20px;
+      font-family: 'Pretendard', sans-serif;
+      font-size: 20px; /* 18px -> 20px */
+      font-weight: 400;
+      color: var(--text-1);
+      outline: none;
+      letter-spacing: -0.2px;
+      display: none;
+      transition: border-color 200ms ease;
+    }
+    .addr-detail::placeholder { color: var(--text-3); }
+    .addr-detail:focus { border-color: var(--red); background: white; }
+
+    /* 힌트 */
+    .slide-hint {
+      margin-top: 14px;
+      font-size: 15px; /* 14px -> 15px */
+      font-weight: 500;
+      color: var(--text-3);
+      letter-spacing: -0.1px;
+    }
+
+    /* ── 다음 버튼 ── */
+    .slide-next {
+      margin-top: auto;
+      margin-bottom: 36px;
+      width: 100%;
+      height: 64px; /* 60px -> 64px */
+      background: var(--bg-surface);
+      border: none;
+      border-radius: 14px;
+      font-family: 'Pretendard', sans-serif;
+      font-size: 20px; /* 19px -> 20px */
+      font-weight: 700;
+      color: var(--text-3);
+      letter-spacing: -0.3px;
+      cursor: pointer;
+      transition: background 200ms ease, color 200ms ease, transform 120ms var(--ease-spring);
+      pointer-events: none;
+    }
+    .slide-next.active {
+      background: var(--red);
+      color: white;
+      pointer-events: all;
+    }
+    .slide-next.active:active {
+      background: var(--red-dark);
+      transform: scale(0.985);
+    }
+
+    /* ── 완료 슬라이드 ── */
+    .slide-done {
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+    }
+    .done-circle {
+      width: 80px; height: 80px;
+      background: #FFEEF1;
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      margin-bottom: 24px;
+    }
+    .done-title {
+      font-size: 26px; font-weight: 800;
+      color: var(--text-1); letter-spacing: -0.8px;
+      margin-bottom: 10px;
+    }
+    .done-sub {
+      font-size: 15px; font-weight: 400;
+      color: var(--text-2); letter-spacing: -0.2px;
+      line-height: 1.6;
+      margin-bottom: 40px;
+    }
+    .done-btn {
+      width: 100%; height: 58px;
+      background: var(--red); border: none; border-radius: 16px;
+      font-family: 'Pretendard', sans-serif;
+      font-size: 18px; font-weight: 700; color: white;
+      letter-spacing: -0.3px; cursor: pointer;
+      transition: background 140ms ease, transform 120ms var(--ease-spring);
+    }
+    .done-btn:active { background: var(--red-dark); transform: scale(0.985); }
+  </style>
+</head>
+<body>
+<div id="app">
+
+  <!-- 상태바 -->
+  <div class="status-bar">
+    <span class="sb-time" id="sb-time">9:41</span>
+    <div class="sb-right">
+      <svg class="sb-signal" viewBox="0 0 19 13" fill="none">
+        <rect x="0"  y="9"  width="3.2" height="4"  rx="0.7" fill="currentColor"/>
+        <rect x="5"  y="6"  width="3.2" height="7"  rx="0.7" fill="currentColor"/>
+        <rect x="10" y="3"  width="3.2" height="10" rx="0.7" fill="currentColor"/>
+        <rect x="15" y="0"  width="3.2" height="13" rx="0.7" fill="currentColor" opacity="0.28"/>
+      </svg>
+      <span class="sb-network">5G</span>
+      <div class="sb-battery">
+        <div class="sb-battery-body">
+          <div class="sb-battery-fill" id="sb-battery-fill" style="width:70%"></div>
+        </div>
+        <div class="sb-battery-cap"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="pr-header" style="position: relative;">
+    <button class="btn-back" id="btn-back">
+      <svg width="10" height="18" viewBox="0 0 10 18" fill="none">
+        <path d="M9 1L1 9l8 8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </button>
+    <span class="header-title">국내소포 접수</span>
+    <span class="pr-step-label" id="step-label">1 / 7</span>
+    <button class="btn-skip" id="btn-skip">건너뛰기</button>
+  </div>
+
+  <!-- 프로그레스 바 -->
+  <div class="pr-progress">
+    <div class="pr-progress-fill" id="progress-fill" style="width:0%"></div>
+  </div>
+
+  <!-- 슬라이드 -->
+  <div class="slides-wrap">
+    <div class="slides-track" id="slides-track">
+
+      <!-- 1. 보내는 분 이름 -->
+      <div class="slide" id="slide-0">
+        <p class="slide-section">보내는 분</p>
+        <p class="slide-question">이름이<br>어떻게 되세요?</p>
+        <input class="slide-input" type="text" inputmode="text" placeholder="홍길동" id="inp-0" autocomplete="name">
+        <button class="slide-next" id="next-0">다음</button>
+      </div>
+
+      <!-- 2. 보내는 분 주소 -->
+      <div class="slide" id="slide-1">
+        <p class="slide-section">보내는 분</p>
+        <p class="slide-question">보내는 곳<br>주소를 알려주세요</p>
+        <button class="addr-btn" id="addr-btn-1">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" color="#B0B8C1">
+            <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>
+            <circle cx="12" cy="9" r="2.5" stroke="currentColor" stroke-width="1.7"/>
+          </svg>
+          <span class="addr-btn-text" id="addr-text-1">주소 검색</span>
+        </button>
+        <input class="addr-detail" id="addr-detail-1" type="text" placeholder="상세주소 (동, 호수 등)">
+        <button class="slide-next" id="next-1">다음</button>
+      </div>
+
+      <!-- 3. 보내는 분 전화번호 -->
+      <div class="slide" id="slide-2">
+        <p class="slide-section">보내는 분</p>
+        <p class="slide-question">전화번호를<br>입력해 주세요</p>
+        <input class="slide-input" type="tel" inputmode="tel" placeholder="010-0000-0000" id="inp-2">
+        <p class="slide-hint">하이픈(-)은 자동으로 입력돼요</p>
+        <button class="slide-next" id="next-2">다음</button>
+      </div>
+
+      <!-- 4. 받는 분 이름 -->
+      <div class="slide" id="slide-3">
+        <p class="slide-section">받는 분</p>
+        <p class="slide-question">받는 분 이름이<br>어떻게 되세요?</p>
+        <input class="slide-input" type="text" inputmode="text" placeholder="홍길동" id="inp-3" autocomplete="off">
+        <button class="slide-next" id="next-3">다음</button>
+      </div>
+
+      <!-- 5. 받는 분 주소 -->
+      <div class="slide" id="slide-4">
+        <p class="slide-section">받는 분</p>
+        <p class="slide-question">받는 곳<br>주소를 알려주세요</p>
+        <button class="addr-btn" id="addr-btn-4">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" color="#B0B8C1">
+            <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>
+            <circle cx="12" cy="9" r="2.5" stroke="currentColor" stroke-width="1.7"/>
+          </svg>
+          <span class="addr-btn-text" id="addr-text-4">주소 검색</span>
+        </button>
+        <input class="addr-detail" id="addr-detail-4" type="text" placeholder="상세주소 (동, 호수 등)">
+        <button class="slide-next" id="next-4">다음</button>
+      </div>
+
+      <!-- 6. 받는 분 전화번호 -->
+      <div class="slide" id="slide-5">
+        <p class="slide-section">받는 분</p>
+        <p class="slide-question">받는 분<br>전화번호를 입력해 주세요</p>
+        <input class="slide-input" type="tel" inputmode="tel" placeholder="010-0000-0000" id="inp-5">
+        <p class="slide-hint">하이픈(-)은 자동으로 입력돼요</p>
+        <button class="slide-next" id="next-5">다음</button>
+      </div>
+
+      <!-- 7. 내용물 -->
+      <div class="slide" id="slide-6">
+        <p class="slide-section">소포 정보</p>
+        <p class="slide-question">무엇을<br>보내시나요?</p>
+        <input class="slide-input" type="text" inputmode="text" placeholder="예: 의류, 식품, 전자기기" id="inp-6">
+        <button class="slide-next" id="next-6">접수 완료</button>
+      </div>
+
+      <!-- 완료 -->
+      <div class="slide slide-done" id="slide-7">
+        <div class="done-circle">
+          <svg width="36" height="36" viewBox="0 0 24 24" fill="none">
+            <path d="M20 6L9 17l-5-5" stroke="#E9002B" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <p class="done-title">접수가 완료됐어요</p>
+        <p class="done-sub">우체국 방문 시<br>바로 접수하실 수 있어요</p>
+        <button class="done-btn" onclick="window.location.href='index-v2.html'">홈으로 돌아가기</button>
+      </div>
+
+    </div>
+  </div>
+
+</div>
+<script>
+  // 시계
+  function updateClock() {
+    const h = new Date().getHours();
+    const m = String(new Date().getMinutes()).padStart(2,'0');
+    document.getElementById('sb-time').textContent = `${h}:${m}`;
+  }
+  updateClock(); setInterval(updateClock, 1000);
+
+  // 배터리
+  if ('getBattery' in navigator) {
+    navigator.getBattery().then(bat => {
+      function set(l) { document.getElementById('sb-battery-fill').style.width = Math.round(l*100)+'%'; }
+      set(bat.level);
+      bat.addEventListener('levelchange', () => set(bat.level));
+    });
+  }
+
+  // ── 슬라이드 상태 ──
+  const TOTAL = 7;
+  let current = 0;
+  const answers = {};
+
+  const track      = document.getElementById('slides-track');
+  const progressEl = document.getElementById('progress-fill');
+  const stepLabel  = document.getElementById('step-label');
+
+  function goTo(idx) {
+    current = idx;
+    track.style.transform = `translateX(${-402 * idx}px)`;
+    progressEl.style.width = `${(idx / TOTAL) * 100}%`;
+    stepLabel.textContent = idx < TOTAL ? `${idx + 1} / ${TOTAL}` : '';
+
+    // 완료 화면이면 헤더 숨기기
+    if (idx === TOTAL) {
+      stepLabel.textContent = '';
+      document.getElementById('btn-back').style.visibility = 'hidden';
+    } else {
+      document.getElementById('btn-back').style.visibility = 'visible';
+      // 첫 슬라이드에서 뒤로가면 이전 페이지
+      document.getElementById('btn-back').onclick = () => {
+        if (current === 0) { history.back(); } else { goTo(current - 1); }
+      };
+    }
+
+    // 해당 슬라이드 입력 포커스
+    setTimeout(() => {
+      const inp = document.querySelector(`#slide-${idx} .slide-input`);
+      if (inp) inp.focus();
+    }, 440);
+  }
+
+  // 다음 버튼 활성화
+  function checkActive(idx) {
+    const btn = document.getElementById(`next-${idx}`);
+    if (!btn) return;
+    const filled = answers[idx] && answers[idx].trim().length > 0;
+    btn.classList.toggle('active', filled);
+  }
+
+  // 전화번호 포맷
+  function formatPhone(val) {
+    const n = val.replace(/\D/g,'').slice(0,11);
+    if (n.length <= 3) return n;
+    if (n.startsWith('02')) {
+      if (n.length <= 6)  return `${n.slice(0,2)}-${n.slice(2)}`;
+      if (n.length <= 9)  return `${n.slice(0,2)}-${n.slice(2,5)}-${n.slice(5)}`;
+      return `${n.slice(0,2)}-${n.slice(2,6)}-${n.slice(6,10)}`;
+    }
+    if (n.length <= 7)  return `${n.slice(0,3)}-${n.slice(3)}`;
+    if (n.length <= 10) return `${n.slice(0,3)}-${n.slice(3,6)}-${n.slice(6)}`;
+    return `${n.slice(0,3)}-${n.slice(3,7)}-${n.slice(7)}`;
+  }
+
+  // 일반 텍스트 입력들
+  [0, 3, 6].forEach(idx => {
+    const inp = document.getElementById(`inp-${idx}`);
+    if (!inp) return;
+    inp.addEventListener('input', () => {
+      answers[idx] = inp.value;
+      checkActive(idx);
+    });
+    inp.addEventListener('keydown', e => {
+      if (e.key === 'Enter' && answers[idx]?.trim()) goTo(idx + 1);
+    });
+    document.getElementById(`next-${idx}`)?.addEventListener('click', () => goTo(idx + 1));
+  });
+
+  // 전화번호 입력들
+  [2, 5].forEach(idx => {
+    const inp = document.getElementById(`inp-${idx}`);
+    if (!inp) return;
+    inp.addEventListener('input', () => {
+      inp.value = formatPhone(inp.value);
+      answers[idx] = inp.value;
+      const digits = inp.value.replace(/\D/g,'');
+      const ok = digits.length >= 10;
+      document.getElementById(`next-${idx}`).classList.toggle('active', ok);
+    });
+    inp.addEventListener('keydown', e => {
+      const digits = inp.value.replace(/\D/g,'');
+      if (e.key === 'Enter' && digits.length >= 10) goTo(idx + 1);
+    });
+    document.getElementById(`next-${idx}`)?.addEventListener('click', () => {
+      const digits = inp.value.replace(/\D/g,'');
+      if (digits.length >= 10) goTo(idx + 1);
+    });
+  });
+
+  // 주소 입력들
+  [1, 4].forEach(idx => {
+    const addrBtn    = document.getElementById(`addr-btn-${idx}`);
+    const addrText   = document.getElementById(`addr-text-${idx}`);
+    const addrDetail = document.getElementById(`addr-detail-${idx}`);
+    const nextBtn    = document.getElementById(`next-${idx}`);
+
+    addrBtn.addEventListener('click', () => {
+      new daum.Postcode({
+        oncomplete: function(data) {
+          const main = data.roadAddress || data.jibunAddress;
+          addrText.textContent = main;
+          addrBtn.classList.add('filled');
+          addrDetail.style.display = 'block';
+          answers[idx] = main;
+          nextBtn.classList.add('active');
+          setTimeout(() => addrDetail.focus(), 80);
+        }
+      }).open();
+    });
+
+    addrDetail.addEventListener('input', () => {
+      if (answers[idx]) {
+        answers[idx] = addrText.textContent + ' ' + addrDetail.value;
+      }
+    });
+    addrDetail.addEventListener('keydown', e => {
+      if (e.key === 'Enter' && answers[idx]) goTo(idx + 1);
+    });
+    nextBtn.addEventListener('click', () => {
+      if (answers[idx]) goTo(idx + 1);
+    });
+  });
+
+  // 뒤로
+  document.getElementById('btn-back').addEventListener('click', () => {
+    if (current === 0) history.back(); else goTo(current - 1);
+  });
+
+  // 초기화
+  goTo(0);
+  progressEl.style.transition = 'none';
+  progressEl.style.width = `${(1/TOTAL)*100}%`;
+  setTimeout(() => { progressEl.style.transition = ''; }, 50);
+</script>
+</body>
+</html>

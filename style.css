@@ -1,0 +1,25 @@
+/* 여백과 글자 크기만. 나머지는 브라우저 기본 모양 그대로 */
+
+body {
+  margin: 2rem;
+  font-size: 1.25rem;
+  line-height: 1.7;
+}
+
+h1,
+h2,
+ol {
+  margin: 0;
+  font-size: 1em;
+}
+
+ol {
+  padding: 0;
+  list-style: none;
+}
+
+/* 헤더와 연도 사이는 한 줄씩 띄운다 */
+header,
+section {
+  margin-bottom: 1lh;
+}
