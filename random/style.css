@@ -36,8 +36,15 @@ main img {
 
 nav {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(40px, 1fr));
+  grid-template-columns: repeat(14, 1fr);
   padding: 0.5rem 1rem;
+}
+
+/* 좁은 화면은 7칸 */
+@media (max-width: 40rem) {
+  nav {
+    grid-template-columns: repeat(7, 1fr);
+  }
 }
 
 nav input {

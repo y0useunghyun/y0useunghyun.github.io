@@ -1,14 +1,15 @@
-/* 여백, 글자 크기, 단. 나머지는 브라우저 기본 모양 그대로 */
+/* 여백, 글자 크기. 나머지는 브라우저 기본 모양 그대로 */
 
 body {
   margin: 2rem;
+  font-family: "jjjgothic", sans-serif;
   font-size: 1.25rem;
   line-height: 1.7;
 }
 
 h1,
 h2,
-h3,
+p,
 ol {
   margin: 0;
   font-size: 1em;
@@ -22,16 +23,70 @@ ol {
 
 /* 묶음 사이는 한 줄씩 띄운다 */
 header,
-h2,
-section section {
+h1,
+section {
   margin-bottom: 1lh;
 }
 
-/* 넓은 화면: 왼쪽 work, 오른쪽 photo */
-@media (min-width: 40rem) {
-  main {
-    display: grid;
-    grid-template-columns: max-content 1fr;
-    column-gap: 4rem;
+/* 첫 화면: 여섯 줄이 화면을 채운다. 높이(여섯 줄 × 1.2)와 가장 긴 줄(약 11글자) 중 먼저 닿는 쪽에 맞춤 */
+.intro {
+  font-size: min(calc((100dvh - 4rem) / 7.2), calc((100vw - 4rem) / 11));
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+/* 세로 화면(폰): 줄이 접히더라도 글씨를 키워 위아래를 채운다 */
+@media (max-aspect-ratio: 3/4) {
+  .intro {
+    font-size: 15vw;
+    white-space: normal;
+    word-break: keep-all;
   }
+}
+
+.intro h1 {
+  margin: 0;
+  font-weight: normal;
+}
+
+/* 더보기: 세모와 밑줄 없이 글자만. 누를 수 있다는 건 커서로만 알린다 */
+summary {
+  list-style: none;
+  cursor: pointer;
+}
+
+summary::-webkit-details-marker {
+  display: none;
+}
+
+details p {
+  white-space: normal;
+  word-break: keep-all;
+}
+
+
+/* 이메일 주소는 한 줄에 들어가게 조금 작게 */
+a[href^="mailto:"] {
+  font-size: 0.8em;
+  overflow-wrap: anywhere;
+}
+
+/* 누르면 펼쳐지는 글자도 링크와 같은 파란색 + 밑줄 */
+.like-link {
+  color: LinkText;
+  text-decoration: underline;
+}
+
+/* 음악: 오른쪽 위 여백에 글자 하나. 버튼 테두리 없이 */
+.music {
+  position: fixed;
+  top: 0.5rem;
+  right: 2rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: 1.25rem;
+  line-height: 1;
+  cursor: pointer;
 }
