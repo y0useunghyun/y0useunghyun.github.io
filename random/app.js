@@ -8,7 +8,6 @@ const overlaps = (x, y, except) =>
   [...canvas.children].some(p => p !== except &&
     Math.abs(p.offsetLeft - x) < SIZE && Math.abs(p.offsetTop - y) < SIZE);
 
-// 누르면 빈 자리에 하나 올라간다
 function place(tile) {
   for (let i = 0; i < 80; i++) {
     const x = Math.random() * (canvas.clientWidth - SIZE);
@@ -25,7 +24,6 @@ function place(tile) {
   }
 }
 
-// 올라간 조각은 끌어서 옮긴다. 겹치면 제자리로
 function move(e) {
   e.preventDefault();
   const img = e.currentTarget;

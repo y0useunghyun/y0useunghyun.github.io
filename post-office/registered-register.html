@@ -43,7 +43,6 @@
       position: relative;
     }
 
-    /* 상태바 */
     .status-bar { flex-shrink: 0; height: 50px; padding: 0 22px 0 28px; display: flex; align-items: center; justify-content: space-between; background: white; }
     .sb-time { font-size: 16px; font-weight: 700; letter-spacing: -0.5px; color: var(--text-1); }
     .sb-right { display: flex; align-items: center; gap: 5px; }
@@ -55,7 +54,6 @@
     .sb-battery-pct { position: relative; z-index: 1; width: 100%; text-align: center; font-size: 8px; font-weight: 700; color: white; mix-blend-mode: difference; letter-spacing: -0.2px; }
     .sb-battery-cap { width: 2px; height: 6px; background: rgba(0,0,0,0.35); border-radius: 0 1.5px 1.5px 0; }
 
-    /* 헤더 */
     .header {
       flex-shrink: 0; height: 56px;
       display: flex; align-items: center; justify-content: space-between;
@@ -76,11 +74,9 @@
     }
     .step-label { font-size: 13px; font-weight: 600; color: var(--text-3); }
 
-    /* 프로그레스 바 */
     .progress-bar { flex-shrink: 0; height: 3px; background: var(--border); }
     .progress-fill { height: 100%; background: var(--red); border-radius: 0 2px 2px 0; transition: width 460ms var(--ease-out); }
 
-    /* 폼 스크롤 */
     .form-scroll {
       flex: 1; overflow-y: auto;
       padding: 0 0 48px;
@@ -88,7 +84,6 @@
     }
     .form-scroll::-webkit-scrollbar { display: none; }
 
-    /* 아코디언 */
     .accordion { padding: 0 24px; }
     .acc-section { border-bottom: 1px solid var(--border); }
     .acc-section:last-child { border-bottom: none; }
@@ -135,14 +130,12 @@
     .acc-body-inner { overflow: hidden; }
     .acc-body-pad { padding-bottom: 20px; }
 
-    /* 활성 필드 */
     .field-active {
       padding-top: 6px;
       animation: slideUp 380ms var(--ease-out) both;
     }
     .field-active.done { cursor: pointer; }
 
-    /* 완료 한 줄 행 */
     .done-row {
       display: flex; align-items: baseline; gap: 16px;
       padding: 6px 0;
@@ -183,7 +176,6 @@
     .btn-next.filled { color: var(--red); }
     .btn-next.filled:active { color: var(--red-dark); transform: scale(0.96); }
 
-    /* 토글 버튼 그룹 */
     .btn-group { display: flex; flex-wrap: wrap; gap: 8px; width: 100%; margin-top: 4px; }
     .btn-toggle {
       flex: 1; min-width: calc(50% - 4px);
@@ -195,7 +187,6 @@
     .btn-toggle.active { background: #FFF8F9; border-color: var(--red); color: var(--red); }
     .btn-toggle:active { transform: scale(0.97); }
 
-    /* 주소 검색 버튼 */
     .addr-search-btn {
       width: 100%; height: 52px;
       border: none; border-bottom: 1.5px solid var(--border);
@@ -222,7 +213,6 @@
     .addr-detail:focus { border-bottom-color: var(--red); }
     .addr-detail::placeholder { color: var(--text-3); font-weight: 400; }
 
-    /* 하단 접수 버튼 */
     .bottom-submit-bar {
       position: absolute; bottom: 0; left: 0; right: 0;
       padding: 16px 24px 36px;
@@ -243,7 +233,6 @@
     }
     .btn-submit:active { background: var(--red-dark); transform: scale(0.98); }
 
-    /* 완료 화면 */
     .complete-screen {
       position: absolute; inset: 0; z-index: 9999;
       display: flex; flex-direction: column;
@@ -276,7 +265,6 @@
 <body>
 <div id="app">
 
-  <!-- 상태바 -->
   <div class="status-bar">
     <span class="sb-time" id="sb-time">9:41</span>
     <div class="sb-right">
@@ -297,7 +285,6 @@
     </div>
   </div>
 
-  <!-- 헤더 -->
   <header class="header">
     <button class="btn-back" id="btn-back">
       <svg width="10" height="18" viewBox="0 0 10 18" fill="none">
@@ -308,16 +295,13 @@
     <span class="step-label" id="step-label">1 / 8</span>
   </header>
 
-  <!-- 프로그레스 바 -->
   <div class="progress-bar">
     <div class="progress-fill" id="progress-fill"></div>
   </div>
 
-  <!-- 폼 스크롤 -->
   <div class="form-scroll" id="form-scroll">
     <div class="accordion" id="accordion">
 
-      <!-- 보내는 분 -->
       <div class="acc-section active" id="acc-0">
         <div class="acc-header" id="acc-hdr-0">
           <span class="acc-label">보내는 분</span>
@@ -330,7 +314,6 @@
         </div>
       </div>
 
-      <!-- 받는 분 -->
       <div class="acc-section upcoming" id="acc-1">
         <div class="acc-header" id="acc-hdr-1">
           <span class="acc-label">받는 분</span>
@@ -343,7 +326,6 @@
         </div>
       </div>
 
-      <!-- 우편물 정보 -->
       <div class="acc-section upcoming" id="acc-2">
         <div class="acc-header" id="acc-hdr-2">
           <span class="acc-label">우편물 정보</span>
@@ -359,14 +341,13 @@
     </div>
   </div>
 
-  <!-- 하단 접수 버튼 -->
   <div class="bottom-submit-bar" id="bottom-submit-bar">
     <button class="btn-submit" id="btn-submit">등기통상 접수 완료</button>
   </div>
 
 </div>
 <script>
-// 시계
+
 (function () {
   function tick() {
     const d = new Date();
@@ -376,7 +357,6 @@
   tick(); setInterval(tick, 1000);
 })();
 
-// 배터리
 if ('getBattery' in navigator) {
   navigator.getBattery().then(b => {
     const set = l => {
@@ -389,7 +369,6 @@ if ('getBattery' in navigator) {
   });
 }
 
-// 단계 정의
 const STEPS = [
   { section: 0, label: '이름',     placeholder: '홍길동',         type: 'text', inputmode: 'text' },
   { section: 0, label: '주소',     addrSearch: true },
@@ -686,7 +665,6 @@ function showComplete() {
   progressEl.style.width = '100%';
 }
 
-// 전화번호 자동 하이픈
 function formatPhone(val) {
   const n = val.replace(/\D/g, '').slice(0, 11);
   if (n.length <= 3)  return n;
@@ -711,13 +689,11 @@ function shake(el) {
 function escHtml(s) { return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
 function escAttr(s) { return String(s).replace(/"/g,'&quot;'); }
 
-// 접수 완료 버튼
 document.getElementById('btn-submit').addEventListener('click', showComplete);
 
-// 뒤로가기
 document.getElementById('btn-back').addEventListener('click', () => {
   if (stepIdx > 0) {
-    // 현재 필드 제거 후 이전으로
+
     const el = document.getElementById(`active-${stepIdx}`);
     if (el) el.remove();
     stepIdx--;
@@ -735,7 +711,6 @@ document.getElementById('btn-back').addEventListener('click', () => {
   }
 });
 
-// 초기화
 progressEl.style.transition = 'none';
 progressEl.style.width = `${(1 / STEPS.length) * 100}%`;
 setTimeout(() => { progressEl.style.transition = ''; }, 50);

@@ -1,6 +1,5 @@
 @import url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.css');
 
-/* ── 토큰 ── */
 :root {
   --red:        #E9002B;
   --red-dark:   #C40024;
@@ -31,7 +30,6 @@ body {
   padding: 28px 0 40px;
 }
 
-/* ── 폰 프레임 ── */
 #app {
   width: 402px;
   height: 874px;
@@ -46,7 +44,6 @@ body {
   position: relative;
 }
 
-/* ── 상태바 ── */
 .status-bar {
   flex-shrink: 0;
   height: 50px;
@@ -120,7 +117,6 @@ body {
   border-radius: 0 1.5px 1.5px 0;
 }
 
-/* ── 헤더 ── */
 .header {
   flex-shrink: 0;
   height: 56px;
@@ -136,13 +132,13 @@ body {
 .hdr-logo {
   display: flex;
   align-items: center;
-  height: 56px; 
+  height: 56px;
 }
 
 .hdr-logo img {
-  height: 22px; 
+  height: 22px;
   object-fit: contain;
-  transform: translateY(-2px); /* 시각적 중앙을 맞추기 위해 위로 살짝 이동 */
+  transform: translateY(-2px);
 }
 
 .hdr-right {
@@ -168,7 +164,6 @@ body {
 
 .hdr-btn:active { opacity: 0.4; }
 
-/* ── 알림 빨간 점 ── */
 .alarm-dot {
   position: absolute;
   top: 4px;
@@ -182,7 +177,6 @@ body {
 }
 .alarm-dot.visible { display: block; }
 
-/* ── 로그인 아바타 ── */
 .hdr-avatar {
   width: 30px;
   height: 30px;
@@ -198,8 +192,6 @@ body {
   pointer-events: none;
 }
 
-
-/* ── 스크롤 영역 ── */
 .content {
   flex: 1;
   overflow-y: auto;
@@ -213,7 +205,6 @@ body {
 
 .content::-webkit-scrollbar { display: none; }
 
-/* ── 인사말 ── */
 .greeting {
   padding: 0 4px;
 }
@@ -231,8 +222,6 @@ body {
   font-weight: 800;
 }
 
-
-/* ── 간편사전접수 (MVP 히어로) ── */
 .card-red {
   background: var(--red);
   border-radius: 16px;
@@ -294,7 +283,6 @@ body {
   word-break: keep-all;
 }
 
-/* ── 방문예약 + 배송현황 ── */
 .card-row {
   display: flex;
   gap: 10px;
@@ -333,7 +321,6 @@ body {
   letter-spacing: -0.1px;
 }
 
-/* ── 공지사항 ── */
 .notice-card {
   background: var(--bg-surface);
   border-radius: 14px;
@@ -412,7 +399,6 @@ body {
 
 .notice-chevron { flex-shrink: 0; }
 
-/* ── 하단 탭 바 ── */
 .bottom-nav {
   flex-shrink: 0;
   height: 64px;
@@ -454,7 +440,6 @@ body {
 .nav-item[data-tab="support"]  .nav-icon { height: 22px; }
 .nav-item.active .nav-icon { transform: scale(1.03); }
 
-/* ── 키프레임 ── */
 @keyframes shake {
   0%, 100% { transform: translateX(0); }
   18%  { transform: translateX(-5px); }
@@ -465,7 +450,6 @@ body {
 
 .shake-input { animation: shake 0.32s ease; }
 
-/* ── 바텀시트 모달 ── */
 .modal-overlay {
   position: absolute;
   inset: 0;
@@ -586,7 +570,6 @@ body {
   transform: scale(0.98);
 }
 
-/* ── 알림 시트 ── */
 .modal-sheet--noti {
   align-items: stretch;
   padding: 12px 0 36px;
@@ -698,7 +681,6 @@ body {
   line-height: 1.45;
 }
 
-/* ── v2 홈 (카드 없는 플랫 레이아웃) ── */
 .content-v2 {
   background: var(--bg-surface);
   padding: 20px 20px 32px;
@@ -717,7 +699,6 @@ body {
   margin-bottom: 24px;
 }
 
-/* 방문예약 + 배송현황 플랫 */
 .flat-row {
   display: flex;
   align-items: stretch;
@@ -763,7 +744,6 @@ body {
   margin: 0 20px;
 }
 
-/* 공지사항 플랫 */
 .flat-notice-list {
   list-style: none;
   padding-top: 8px;
@@ -780,7 +760,6 @@ body {
 }
 .flat-notice-item:active .notice-title { color: var(--red); }
 
-/* ── 모바일 풀스크린 ── */
 @media (max-width: 480px) {
   body { padding: 0; background: white; }
   #app {
@@ -791,7 +770,6 @@ body {
   }
 }
 
-/* ── 탭 패널 시스템 ── */
 .tab-panels {
   flex: 1;
   overflow: hidden;
@@ -808,7 +786,6 @@ body {
 
 .tab-panel.active { display: flex; }
 
-/* ── 우체국 찾기 ── */
 .map-area {
   flex-shrink: 0;
   height: 240px;
@@ -831,7 +808,6 @@ body {
   cursor: pointer;
 }
 
-/* ── 우체국 찾기 검색바 ── */
 .map-search-wrap {
   flex-shrink: 0;
   padding: 12px 16px 10px;
@@ -951,7 +927,6 @@ body {
   flex-shrink: 0; padding-top: 3px;
 }
 
-/* ── 우편함 탭바 ── */
 .mb-tabs {
   flex-shrink: 0;
   display: flex;
@@ -986,7 +961,6 @@ body {
 .mb-list { display: none; flex-direction: column; }
 .mb-list.active { display: flex; }
 
-/* ── 우편함 아이템 ── */
 .mail-item {
   border-bottom: 1px solid var(--bg-surface);
   background: white;
@@ -1028,7 +1002,6 @@ body {
 }
 .mail-item.open .mail-chevron { transform: rotate(90deg); }
 
-/* ── 아코디언 바디 ── */
 .mail-body {
   max-height: 0;
   overflow: hidden;
@@ -1041,7 +1014,6 @@ body {
   padding: 20px 20px 4px;
 }
 
-/* ── 배송 단계 타임라인 ── */
 .stages { display: flex; flex-direction: column; }
 
 .stage {
@@ -1111,7 +1083,6 @@ body {
 }
 .btn-detail-link:active { background: var(--bg-surface); border-color: var(--text-3); }
 
-/* ── 상세 패널 ── */
 .detail-panel {
   position: absolute;
   inset: 0;
@@ -1206,7 +1177,6 @@ body {
   margin-bottom: 18px; letter-spacing: -0.1px;
 }
 
-/* ── 마이페이지 ── */
 .mypage-scroll {
   flex: 1;
   overflow-y: auto;
@@ -1274,7 +1244,6 @@ body {
 }
 .my-profile-edit:active { background: var(--bg-surface); }
 
-
 .my-menu-group {
   background: white;
   overflow: hidden;
@@ -1341,7 +1310,6 @@ body {
 }
 .my-logout-btn:active { background: #FFF0F2; color: var(--red); }
 
-/* ── 배송 조회 바텀시트 ── */
 .modal-sheet--tracking {
   align-items: stretch;
   padding: 12px 0 0;
@@ -1524,7 +1492,6 @@ body {
   letter-spacing: -0.1px;
 }
 
-/* ── 방문 예약 바텀시트 ── */
 .modal-sheet--visit {
   align-items: stretch;
   padding: 12px 24px 40px;
@@ -1698,13 +1665,11 @@ body {
   letter-spacing: -0.2px;
 }
 
-/* ── 공통 헤더 타이틀 ── */
 .header-title {
   position: absolute; left: 50%; transform: translateX(-50%);
   font-size: 17px; font-weight: 800; letter-spacing: -0.4px; color: var(--text-1);
 }
 
-/* ── 공지사항 상세 ── */
 .nd-content {
   padding: 24px 20px 40px;
 }
@@ -1742,7 +1707,6 @@ body {
   margin-bottom: 0;
 }
 
-/* ── 공지사항 목록 ── */
 .nl-content {
   padding: 16px 0 40px;
 }

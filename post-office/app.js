@@ -1,4 +1,4 @@
-// ── 로그인 상태 ──
+
 const kpUser   = localStorage.getItem('kp_user');
 const btnLogin = document.getElementById('btn-login');
 const alarmDot = document.getElementById('alarm-dot');
@@ -16,7 +16,7 @@ if (kpUser) {
   const myAvatar = document.getElementById('my-avatar-lg');
   if (myName)   myName.textContent   = kpUser;
   if (myAvatar) myAvatar.textContent = kpUser.charAt(0);
-  // 알림 있으면 점 표시
+
   alarmDot.classList.add('visible');
 } else {
   btnLogin.addEventListener('click', () => {
@@ -24,7 +24,6 @@ if (kpUser) {
   });
 }
 
-// ── 알림 바텀시트 ──
 const modalAlarm  = document.getElementById('modal-alarm');
 const alarmSheet  = document.getElementById('alarm-sheet');
 
@@ -51,7 +50,6 @@ document.getElementById('btn-read-all').addEventListener('click', () => {
   alarmDot.classList.remove('visible');
 });
 
-// 드래그 투 디스미스 (알림 시트)
 let aDragStart = 0, aDragDy = 0, aDragging = false;
 alarmSheet.addEventListener('pointerdown', e => {
   if (e.target.closest('button')) return;
@@ -86,7 +84,6 @@ alarmSheet.addEventListener('pointerup', () => {
 });
 alarmSheet.addEventListener('pointercancel', () => { aDragging = false; closeAlarm(); });
 
-// ── 상태바 시계 ──
 function updateClock() {
   const now = new Date();
   const h = now.getHours();
@@ -96,7 +93,6 @@ function updateClock() {
 updateClock();
 setInterval(updateClock, 1000);
 
-// ── 배터리 (Battery API, 미지원 시 70% 고정) ──
 const fillEl = document.getElementById('sb-battery-fill');
 const pctEl  = document.getElementById('sb-battery-pct');
 
@@ -104,7 +100,7 @@ function setBattery(level) {
   const pct = Math.round(level * 100);
   fillEl.style.width = pct + '%';
   pctEl.textContent  = pct;
-  // 20% 이하이면 빨간색
+
   fillEl.style.background = pct <= 20 ? '#ff3b30' : '#1c1c1e';
 }
 
@@ -115,7 +111,6 @@ if ('getBattery' in navigator) {
   });
 }
 
-// ── 탭 전환 ──
 const navItems = document.querySelectorAll('.nav-item');
 const tabPanels = document.querySelectorAll('.tab-panel');
 
@@ -126,15 +121,13 @@ navItems.forEach(item => {
     tabPanels.forEach(p => p.classList.remove('active'));
     const panel = document.getElementById('tab-' + this.dataset.tab);
     if (panel) panel.classList.add('active');
-    
+
     if (this.dataset.tab === 'map' && window.poMap) {
       setTimeout(() => window.poMap.invalidateSize(), 50);
     }
   });
 });
 
-
-// ── 바텀시트 엘리먼트 ──
 const modalParcel  = document.getElementById('modal-parcel');
 const modalConfirm = document.getElementById('modal-parcel-confirm');
 const parcelSheet  = modalParcel.querySelector('.modal-sheet');
@@ -189,7 +182,6 @@ function closeEmsModal() {
   modalEms.classList.remove('active');
 }
 
-// ── 바텀시트 드래그 투 디스미스 ──
 const EASE_OUT = 'cubic-bezier(0.25,1,0.5,1)';
 
 function attachDragToDismiss(modal, sheet, closeFunc) {
@@ -245,14 +237,12 @@ function attachDragToDismiss(modal, sheet, closeFunc) {
 attachDragToDismiss(modalParcel, parcelSheet, closeParcelModal);
 attachDragToDismiss(modalEms, emsSheet, closeEmsModal);
 
-// ── 카드 press 피드백 (pointer events) ──
 document.querySelectorAll('.card-white, .card-banner').forEach(card => {
   card.addEventListener('pointerdown', () => card.style.willChange = 'transform');
   card.addEventListener('pointerup',   () => card.style.willChange = '');
   card.addEventListener('pointerleave',() => card.style.willChange = '');
 });
 
-// ── 우편함 데이터 ──
 const MAIL = {
   incoming: [
     {
@@ -344,7 +334,6 @@ const MAIL = {
   ]
 };
 
-// ── 우편함 렌더링 ──
 function stageHTML(s) {
   return `
     <div class="stage">
@@ -388,7 +377,6 @@ function renderMailList(key) {
 renderMailList('incoming');
 renderMailList('outgoing');
 
-// ── 우편함 탭 전환 ──
 document.querySelectorAll('.mb-tab').forEach(tab => {
   tab.addEventListener('click', function () {
     document.querySelectorAll('.mb-tab').forEach(t => t.classList.remove('active'));
@@ -398,7 +386,6 @@ document.querySelectorAll('.mb-tab').forEach(tab => {
   });
 });
 
-// ── 아코디언 ──
 document.getElementById('mb-scroll').addEventListener('click', function (e) {
   const detailBtn = e.target.closest('.btn-detail-link');
   if (detailBtn) {
@@ -416,7 +403,6 @@ document.getElementById('mb-scroll').addEventListener('click', function (e) {
   if (!wasOpen) item.classList.add('open');
 });
 
-// ── 상세 패널 ──
 const detailPanel = document.getElementById('detail-panel');
 const dpScroll    = document.getElementById('dp-scroll');
 const dpTitle     = document.getElementById('dp-title');
@@ -461,7 +447,6 @@ document.getElementById('dp-back').addEventListener('click', () => {
   detailPanel.classList.remove('open');
 });
 
-// ── 로그아웃 ──
 const btnLogout = document.getElementById('btn-logout');
 if (btnLogout) {
   btnLogout.addEventListener('click', () => {
@@ -470,12 +455,10 @@ if (btnLogout) {
   });
 }
 
-// ── 로고 클릭 → 홈 탭 ──
 document.getElementById('hdr-logo').addEventListener('click', () => {
   document.querySelector('.nav-item[data-tab="home"]').click();
 });
 
-// ── 등기통상 안내 모달 ──
 const modalRegistered  = document.getElementById('modal-registered');
 const registeredSheet  = document.getElementById('registered-sheet');
 
@@ -498,7 +481,6 @@ modalRegistered.addEventListener('click', e => {
 
 attachDragToDismiss(modalRegistered, registeredSheet, closeRegisteredModal);
 
-// ── 배송 조회 바텀시트 ──
 const modalTracking   = document.getElementById('modal-tracking');
 const trackingSheet   = document.getElementById('tracking-sheet');
 const trackingInput   = document.getElementById('tracking-input');
@@ -588,7 +570,6 @@ function doTrackingSearch() {
 
 attachDragToDismiss(modalTracking, trackingSheet, closeTracking);
 
-// ── 방문 예약 바텀시트 ──
 const modalVisit  = document.getElementById('modal-visit');
 const visitSheet  = document.getElementById('visit-sheet');
 let visitDate = null;
@@ -628,7 +609,7 @@ function renderDateChips() {
     const d = new Date(now);
     d.setDate(now.getDate() + offset);
     offset++;
-    if (d.getDay() === 0) continue; // 일요일 제외
+    if (d.getDay() === 0) continue;
     const mo = d.getMonth() + 1;
     const dt = d.getDate();
     const dayStr = DAY_KO[d.getDay()];
@@ -681,7 +662,6 @@ document.getElementById('visit-done-btn').addEventListener('click', closeVisit);
 
 attachDragToDismiss(modalVisit, visitSheet, closeVisit);
 
-// ── 우체국 찾기 검색 ──
 const poSearch      = document.getElementById('po-search');
 const poSearchClear = document.getElementById('po-search-clear');
 const poItems       = document.querySelectorAll('.po-item');
@@ -697,7 +677,7 @@ function filterPO(query) {
       item.dataset.addr.toLowerCase().includes(q);
     item.style.display = match ? '' : 'none';
     if (match) visible++;
-    
+
     if (window.poMarkers && window.poMap) {
       const m = window.poMarkers[item.dataset.name];
       if (m) {
@@ -723,7 +703,6 @@ poSearchClear.addEventListener('click', () => {
   poSearch.focus();
 });
 
-// ── 지도 초기화 (Leaflet) ──
 window.poMap = null;
 window.poMarkers = {};
 
@@ -733,7 +712,6 @@ function initMap() {
     attributionControl: false
   }).setView([37.4980, 127.0276], 14);
 
-  // CartoDB Voyager 타일 (가볍고 예쁨)
   L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
     maxZoom: 19,
   }).addTo(window.poMap);

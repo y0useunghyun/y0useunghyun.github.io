@@ -46,7 +46,6 @@
       position: relative;
     }
 
-    /* ── 상태바 ── */
     .status-bar {
       flex-shrink: 0;
       height: 50px;
@@ -73,7 +72,6 @@
     }
     .sb-battery-cap { width: 3px; height: 6px; background: rgba(0,0,0,0.35); border-radius: 0 1.5px 1.5px 0; margin-left: 1px; }
 
-    /* ── 헤더 ── */
     .pr-header {
       flex-shrink: 0;
       height: 56px;
@@ -92,7 +90,7 @@
       transition: opacity 120ms ease;
     }
     .btn-back:active { opacity: 0.4; }
-    
+
     .header-title {
       position: absolute; left: 50%; transform: translateX(-50%);
       font-size: 17px; font-weight: 800; letter-spacing: -0.4px; color: var(--text-1);
@@ -115,7 +113,6 @@
       visibility: hidden;
     }
 
-    /* ── 프로그레스 바 ── */
     .pr-progress {
       flex-shrink: 0;
       height: 3px;
@@ -127,7 +124,6 @@
       transition: width 400ms var(--ease-out);
     }
 
-    /* ── 슬라이드 래퍼 ── */
     .slides-wrap {
       flex: 1;
       overflow: hidden;
@@ -140,7 +136,6 @@
       transition: transform 420ms var(--ease-out);
     }
 
-    /* ── 각 슬라이드 ── */
     .slide {
       flex-shrink: 0;
       width: 402px;
@@ -150,19 +145,17 @@
       padding: 0 28px;
     }
 
-    /* 섹션 구분 라벨 */
     .slide-section {
       margin-top: 48px;
       margin-bottom: 8px;
-      font-size: 17px; /* 15px -> 17px */
+      font-size: 17px;
       font-weight: 700;
       color: var(--red);
       letter-spacing: 0.1px;
     }
 
-    /* 질문 텍스트 */
     .slide-question {
-      font-size: 30px; /* 28px -> 30px */
+      font-size: 30px;
       font-weight: 800;
       color: var(--text-1);
       letter-spacing: -0.8px;
@@ -170,16 +163,15 @@
       margin-bottom: 40px;
     }
 
-    /* 입력 필드 */
     .slide-input {
       width: 100%;
-      height: 64px; /* 60px -> 64px */
+      height: 64px;
       background: var(--bg-surface);
       border: 2px solid var(--border);
       border-radius: 16px;
       padding: 0 20px;
       font-family: 'Pretendard', sans-serif;
-      font-size: 22px; /* 20px -> 22px */
+      font-size: 22px;
       font-weight: 500;
       color: var(--text-1);
       letter-spacing: -0.3px;
@@ -192,16 +184,15 @@
       background: white;
     }
 
-    /* 주소 버튼 */
     .addr-btn {
       width: 100%;
-      height: 64px; /* 60px -> 64px */
+      height: 64px;
       background: var(--bg-surface);
       border: 2px solid var(--border);
       border-radius: 16px;
       padding: 0 20px;
       font-family: 'Pretendard', sans-serif;
-      font-size: 20px; /* 18px -> 20px */
+      font-size: 20px;
       font-weight: 500;
       color: var(--text-3);
       letter-spacing: -0.3px;
@@ -222,13 +213,13 @@
     .addr-detail {
       margin-top: 12px;
       width: 100%;
-      height: 58px; /* 54px -> 58px */
+      height: 58px;
       background: var(--bg-surface);
       border: 2px solid var(--border);
       border-radius: 14px;
       padding: 0 20px;
       font-family: 'Pretendard', sans-serif;
-      font-size: 20px; /* 18px -> 20px */
+      font-size: 20px;
       font-weight: 400;
       color: var(--text-1);
       outline: none;
@@ -239,26 +230,24 @@
     .addr-detail::placeholder { color: var(--text-3); }
     .addr-detail:focus { border-color: var(--red); background: white; }
 
-    /* 힌트 */
     .slide-hint {
       margin-top: 14px;
-      font-size: 15px; /* 14px -> 15px */
+      font-size: 15px;
       font-weight: 500;
       color: var(--text-3);
       letter-spacing: -0.1px;
     }
 
-    /* ── 다음 버튼 ── */
     .slide-next {
       margin-top: auto;
       margin-bottom: 36px;
       width: 100%;
-      height: 64px; /* 60px -> 64px */
+      height: 64px;
       background: var(--bg-surface);
       border: none;
       border-radius: 14px;
       font-family: 'Pretendard', sans-serif;
-      font-size: 20px; /* 19px -> 20px */
+      font-size: 20px;
       font-weight: 700;
       color: var(--text-3);
       letter-spacing: -0.3px;
@@ -276,7 +265,6 @@
       transform: scale(0.985);
     }
 
-    /* ── 완료 슬라이드 ── */
     .slide-done {
       align-items: center;
       justify-content: center;
@@ -314,7 +302,6 @@
 <body>
 <div id="app">
 
-  <!-- 상태바 -->
   <div class="status-bar">
     <span class="sb-time" id="sb-time">9:41</span>
     <div class="sb-right">
@@ -345,16 +332,13 @@
     <button class="btn-skip" id="btn-skip">건너뛰기</button>
   </div>
 
-  <!-- 프로그레스 바 -->
   <div class="pr-progress">
     <div class="pr-progress-fill" id="progress-fill" style="width:0%"></div>
   </div>
 
-  <!-- 슬라이드 -->
   <div class="slides-wrap">
     <div class="slides-track" id="slides-track">
 
-      <!-- 1. 보내는 분 이름 -->
       <div class="slide" id="slide-0">
         <p class="slide-section">보내는 분</p>
         <p class="slide-question">이름이<br>어떻게 되세요?</p>
@@ -362,7 +346,6 @@
         <button class="slide-next" id="next-0">다음</button>
       </div>
 
-      <!-- 2. 보내는 분 주소 -->
       <div class="slide" id="slide-1">
         <p class="slide-section">보내는 분</p>
         <p class="slide-question">보내는 곳<br>주소를 알려주세요</p>
@@ -377,7 +360,6 @@
         <button class="slide-next" id="next-1">다음</button>
       </div>
 
-      <!-- 3. 보내는 분 전화번호 -->
       <div class="slide" id="slide-2">
         <p class="slide-section">보내는 분</p>
         <p class="slide-question">전화번호를<br>입력해 주세요</p>
@@ -386,7 +368,6 @@
         <button class="slide-next" id="next-2">다음</button>
       </div>
 
-      <!-- 4. 받는 분 이름 -->
       <div class="slide" id="slide-3">
         <p class="slide-section">받는 분</p>
         <p class="slide-question">받는 분 이름이<br>어떻게 되세요?</p>
@@ -394,7 +375,6 @@
         <button class="slide-next" id="next-3">다음</button>
       </div>
 
-      <!-- 5. 받는 분 주소 -->
       <div class="slide" id="slide-4">
         <p class="slide-section">받는 분</p>
         <p class="slide-question">받는 곳<br>주소를 알려주세요</p>
@@ -409,7 +389,6 @@
         <button class="slide-next" id="next-4">다음</button>
       </div>
 
-      <!-- 6. 받는 분 전화번호 -->
       <div class="slide" id="slide-5">
         <p class="slide-section">받는 분</p>
         <p class="slide-question">받는 분<br>전화번호를 입력해 주세요</p>
@@ -418,7 +397,6 @@
         <button class="slide-next" id="next-5">다음</button>
       </div>
 
-      <!-- 7. 내용물 -->
       <div class="slide" id="slide-6">
         <p class="slide-section">소포 정보</p>
         <p class="slide-question">무엇을<br>보내시나요?</p>
@@ -426,7 +404,6 @@
         <button class="slide-next" id="next-6">접수 완료</button>
       </div>
 
-      <!-- 완료 -->
       <div class="slide slide-done" id="slide-7">
         <div class="done-circle">
           <svg width="36" height="36" viewBox="0 0 24 24" fill="none">
@@ -443,7 +420,7 @@
 
 </div>
 <script>
-  // 시계
+
   function updateClock() {
     const h = new Date().getHours();
     const m = String(new Date().getMinutes()).padStart(2,'0');
@@ -451,7 +428,6 @@
   }
   updateClock(); setInterval(updateClock, 1000);
 
-  // 배터리
   if ('getBattery' in navigator) {
     navigator.getBattery().then(bat => {
       function set(l) { document.getElementById('sb-battery-fill').style.width = Math.round(l*100)+'%'; }
@@ -460,7 +436,6 @@
     });
   }
 
-  // ── 슬라이드 상태 ──
   const TOTAL = 7;
   let current = 0;
   const answers = {};
@@ -475,26 +450,23 @@
     progressEl.style.width = `${(idx / TOTAL) * 100}%`;
     stepLabel.textContent = idx < TOTAL ? `${idx + 1} / ${TOTAL}` : '';
 
-    // 완료 화면이면 헤더 숨기기
     if (idx === TOTAL) {
       stepLabel.textContent = '';
       document.getElementById('btn-back').style.visibility = 'hidden';
     } else {
       document.getElementById('btn-back').style.visibility = 'visible';
-      // 첫 슬라이드에서 뒤로가면 이전 페이지
+
       document.getElementById('btn-back').onclick = () => {
         if (current === 0) { history.back(); } else { goTo(current - 1); }
       };
     }
 
-    // 해당 슬라이드 입력 포커스
     setTimeout(() => {
       const inp = document.querySelector(`#slide-${idx} .slide-input`);
       if (inp) inp.focus();
     }, 440);
   }
 
-  // 다음 버튼 활성화
   function checkActive(idx) {
     const btn = document.getElementById(`next-${idx}`);
     if (!btn) return;
@@ -502,7 +474,6 @@
     btn.classList.toggle('active', filled);
   }
 
-  // 전화번호 포맷
   function formatPhone(val) {
     const n = val.replace(/\D/g,'').slice(0,11);
     if (n.length <= 3) return n;
@@ -516,7 +487,6 @@
     return `${n.slice(0,3)}-${n.slice(3,7)}-${n.slice(7)}`;
   }
 
-  // 일반 텍스트 입력들
   [0, 3, 6].forEach(idx => {
     const inp = document.getElementById(`inp-${idx}`);
     if (!inp) return;
@@ -530,7 +500,6 @@
     document.getElementById(`next-${idx}`)?.addEventListener('click', () => goTo(idx + 1));
   });
 
-  // 전화번호 입력들
   [2, 5].forEach(idx => {
     const inp = document.getElementById(`inp-${idx}`);
     if (!inp) return;
@@ -551,7 +520,6 @@
     });
   });
 
-  // 주소 입력들
   [1, 4].forEach(idx => {
     const addrBtn    = document.getElementById(`addr-btn-${idx}`);
     const addrText   = document.getElementById(`addr-text-${idx}`);
@@ -585,12 +553,10 @@
     });
   });
 
-  // 뒤로
   document.getElementById('btn-back').addEventListener('click', () => {
     if (current === 0) history.back(); else goTo(current - 1);
   });
 
-  // 초기화
   goTo(0);
   progressEl.style.transition = 'none';
   progressEl.style.width = `${(1/TOTAL)*100}%`;

@@ -1,4 +1,3 @@
-/* 위 한 줄, 가운데 판, 아래 조각. 나머지는 브라우저 기본 모양 그대로 */
 
 body {
   margin: 0;
@@ -40,7 +39,6 @@ nav {
   padding: 0.5rem 1rem;
 }
 
-/* 좁은 화면은 7칸 */
 @media (max-width: 40rem) {
   nav {
     grid-template-columns: repeat(7, 1fr);

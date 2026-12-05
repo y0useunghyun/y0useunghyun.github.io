@@ -9,7 +9,7 @@
 </head>
 <body>
   <div id="app">
-    <!-- 상태바 -->
+
     <div class="status-bar">
       <span class="sb-time" id="sb-time">9:41</span>
       <div class="sb-right">
@@ -30,7 +30,6 @@
       </div>
     </div>
 
-    <!-- 헤더 -->
     <header class="header">
       <button class="hdr-btn" id="btn-back" onclick="history.back()">
         <svg width="10" height="18" viewBox="0 0 10 18" fill="none">
@@ -38,16 +37,15 @@
         </svg>
       </button>
       <span class="header-title">공지사항</span>
-      <div style="width: 24px;"></div> <!-- 우측 여백 맞춤 (뒤로가기 버튼과 밸런스) -->
+      <div style="width: 24px;"></div>
     </header>
 
-    <!-- 폼 스크롤 (본문) -->
     <div class="content nd-content">
       <h1 class="nd-title">[안내] 추석 연휴 배송 일정 안내</h1>
       <p class="nd-date">2026.05.20</p>
-      
+
       <hr class="nd-divider">
-      
+
       <div class="nd-body">
         <p>안녕하세요. 우정사업본부입니다.</p>
         <p>다가오는 추석 연휴를 맞이하여 우편물 및 소포 배송 일정을 아래와 같이 안내해 드립니다.</p>
@@ -63,7 +61,7 @@
 
   </div>
   <script>
-    // 시계
+
     (function () {
       function tick() {
         const d = new Date();
@@ -72,7 +70,7 @@
       }
       tick(); setInterval(tick, 1000);
     })();
-    // 배터리
+
     if ('getBattery' in navigator) {
       navigator.getBattery().then(b => {
         const set = l => {

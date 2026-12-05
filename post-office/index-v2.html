@@ -10,7 +10,6 @@
 <body>
   <div id="app">
 
-    <!-- 상태바 -->
     <div class="status-bar">
       <span class="sb-time" id="sb-time">9:41</span>
       <div class="sb-right">
@@ -31,7 +30,6 @@
       </div>
     </div>
 
-    <!-- 헤더 -->
     <header class="header" id="header">
       <button class="hdr-btn" id="btn-alarm">
         알림
@@ -44,19 +42,15 @@
       <button class="hdr-btn" id="btn-login">로그인</button>
     </header>
 
-    <!-- 탭 패널 래퍼 -->
     <div class="tab-panels">
 
-      <!-- 홈 탭 v2 -->
       <div id="tab-home" class="tab-panel active">
         <main class="content content-v2">
 
-          <!-- 인사말 -->
           <div class="greeting-text-v2" id="greeting-text">
             <strong>고객님,</strong><br>오늘도 행복한 하루 되세요!
           </div>
 
-          <!-- 간편사전접수 (MVP 히어로) -->
           <div class="card-red card-red-v2" id="card-preregister">
             <div class="card-red-text">
               <h2>간편사전접수</h2>
@@ -92,7 +86,6 @@
             </div>
           </div>
 
-          <!-- 방문예약 + 배송현황 (카드 없이) -->
           <div class="flat-row">
             <button class="flat-item" id="card-visit">
               <strong>방문 예약</strong>
@@ -105,7 +98,6 @@
             </button>
           </div>
 
-          <!-- 공지사항 (카드 없이) -->
           <ul class="flat-notice-list">
             <li class="flat-notice-item" onclick="location.href='notice-detail.html'">
               <div class="notice-content">
@@ -139,7 +131,6 @@
         </main>
       </div>
 
-      <!-- 우체국 찾기 탭 -->
       <div id="tab-map" class="tab-panel">
         <div class="map-area">
           <div class="map-grid"></div>
@@ -208,7 +199,6 @@
         </div>
       </div>
 
-      <!-- 우편함 탭 -->
       <div id="tab-mailbox" class="tab-panel" style="position:relative;">
         <div class="mb-tabs">
           <button class="mb-tab active" data-list="incoming">받는 우편물</button>
@@ -218,7 +208,7 @@
           <div id="list-incoming" class="mb-list active"></div>
           <div id="list-outgoing" class="mb-list"></div>
         </div>
-        <!-- 상세 패널 -->
+
         <div class="detail-panel" id="detail-panel">
           <div class="dp-header">
             <button class="dp-back" id="dp-back">
@@ -232,11 +222,9 @@
         </div>
       </div>
 
-      <!-- 마이페이지 탭 -->
       <div id="tab-mypage" class="tab-panel">
         <div class="mypage-scroll">
 
-          <!-- 프로필 -->
           <div class="my-profile-card">
             <div class="my-avatar-lg" id="my-avatar-lg">유</div>
             <div class="my-profile-info">
@@ -246,7 +234,6 @@
             <button class="my-profile-edit">수정</button>
           </div>
 
-          <!-- 메뉴 -->
           <div class="my-menu-group">
             <button class="my-menu-item">
               <span class="my-menu-label">저장된 주소</span>
@@ -284,15 +271,13 @@
             </button>
           </div>
 
-          <!-- 로그아웃 -->
           <button class="my-logout-btn" id="btn-logout">로그아웃</button>
 
         </div>
       </div>
 
-    </div><!-- /.tab-panels -->
+    </div>
 
-    <!-- 하단 탭 바 -->
     <nav class="bottom-nav" id="bottom-nav">
       <button class="nav-item active" data-tab="home">
         <svg class="nav-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
@@ -323,7 +308,6 @@
       </button>
     </nav>
 
-    <!-- 알림 바텀시트 -->
     <div class="modal-overlay" id="modal-alarm">
       <div class="modal-sheet modal-sheet--noti" id="alarm-sheet">
         <div class="modal-handle"></div>
@@ -332,7 +316,7 @@
           <button class="btn-read-all" id="btn-read-all">모두 읽음</button>
         </div>
         <div class="noti-list" id="noti-list">
-          <!-- 미읽음 -->
+
           <div class="noti-item unread">
             <span class="noti-unread-mark"></span>
             <div class="noti-icon red">
@@ -349,7 +333,7 @@
               <p class="noti-desc">미국 뉴욕발 소포가 국내배송 중이에요</p>
             </div>
           </div>
-          <!-- 미읽음 -->
+
           <div class="noti-item unread">
             <span class="noti-unread-mark"></span>
             <div class="noti-icon green">
@@ -366,7 +350,7 @@
               <p class="noti-desc">내일 방문 시 바로 접수할 수 있어요</p>
             </div>
           </div>
-          <!-- 읽음 -->
+
           <div class="noti-item">
             <div class="noti-icon gray">
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
@@ -386,7 +370,6 @@
       </div>
     </div>
 
-    <!-- 국내소포 사이즈 안내 바텀시트 -->
     <div class="modal-overlay" id="modal-parcel">
       <div class="modal-sheet">
         <div class="modal-handle"></div>
@@ -420,10 +403,10 @@
   </div>
   <script src="app.js"></script>
   <script>
-    // v2: 국내소포접수 → 모달 없이 바로 preregister-v2.html
+
     document.querySelectorAll('.img-box').forEach(btn => {
       if (btn.querySelector('span')?.textContent.trim() === '국내소포접수') {
-        btn.replaceWith(btn.cloneNode(true)); // 기존 이벤트 제거
+        btn.replaceWith(btn.cloneNode(true));
       }
     });
     document.querySelectorAll('.img-box').forEach(btn => {
