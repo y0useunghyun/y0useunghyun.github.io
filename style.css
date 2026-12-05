@@ -39,9 +39,13 @@ section {
 
 @media (max-aspect-ratio: 3/4) {
   .intro {
-    font-size: 15vw;
-    white-space: normal;
-    word-break: keep-all;
+    font-size: calc((100vw - 4rem) / 7.2);
+  }
+}
+
+@media (min-aspect-ratio: 3/4) {
+  .phone {
+    display: none;
   }
 }
 
