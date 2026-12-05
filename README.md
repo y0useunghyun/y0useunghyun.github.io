@@ -6,7 +6,7 @@
 
 - `index.html` 첫 화면. 소개글, 더보기
 - `work.html` 만든 사이트 목록
-- `photo.html` 사진
+- `photo.html` 사진. 한 장(엽서 크기, 누르면 다음)·전부(누르면 크게). 파일은 `photo/YYMMDD/NN.webp`
 - `me.html` 유승현 그는 누구인가. 누르면 한 문장씩
 
 ## 약속
@@ -18,10 +18,14 @@
 5. CSS를 꺼도 순서대로 읽히고 쓸 수 있어야 한다.
 6. HTML과 CSS만 쓴다. 목록은 한 줄씩 직접 쓴다.
    - 예외: 첫 화면 더보기를 펼치면 화면 내리기, 유승현 페이지 클릭하면 한 문장씩 (script 몇 줄). HTML만으로는 안 돼서.
+   - 예외: 사진 페이지 한 장/전부 바꾸기, 다음 사진, 크게 보기 (script 몇 줄).
    - 예외: Adobe Fonts 글꼴(jjjgothic) 불러오기 script. 한글 글꼴은 Adobe가 스크립트로만 보내서.
 
 ## 새 사이트 추가
 
-`work.html` 맨 아래 연도의 `ol` 끝에 `li` 한 줄. 번호는 `ol`이 매기고 CSS가 가린다.
-새해에는 `section` 하나. `ol`의 `start`에 이어지는 번호를 적는다.
+`work.html` 표 `tbody` 끝에 `tr` 한 줄. 번호는 이어서 직접 적는다.
+
+## 새 사진 추가
+
+`photo/YYMMDD/`에 1600px webp(EXIF 지움)를 넣고, `photo.html` 목록 맨 위에 `li` 한 줄씩.
 
