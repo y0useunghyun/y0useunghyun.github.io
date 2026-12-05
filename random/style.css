@@ -1,153 +1,51 @@
-*, *::before, *::after {
-    box-sizing: border-box;
-    margin: 0;
-    padding: 0;
-}
+/* 위 한 줄, 가운데 판, 아래 조각. 나머지는 브라우저 기본 모양 그대로 */
 
 body {
-    background: #fff;
-    font-family: -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif;
-    height: 100vh;
-    display: flex;
-    flex-direction: column;
-    overflow: hidden;
-    user-select: none;
+  margin: 0;
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  user-select: none;
 }
 
 header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 0 20px;
-    height: 44px;
-    border-bottom: 1px solid #e8e8e8;
-    flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.5rem 1rem;
 }
 
-.back {
-    font-size: 13px;
-    color: #aaa;
-    text-decoration: none;
-    line-height: 1;
-    transition: color 0.15s;
+h1 {
+  margin: 0 auto 0 0;
+  font-size: 1em;
 }
 
-.back:hover { color: #000; }
-
-.title {
-    font-size: 11px;
-    letter-spacing: 0.2em;
-    color: #111;
+main {
+  flex: 1;
+  position: relative;
+  overflow: hidden;
 }
 
-.controls {
-    display: flex;
-    gap: 8px;
+main img {
+  position: absolute;
+  width: 120px;
+  height: 120px;
+  touch-action: none;
+  cursor: grab;
 }
 
-.controls button {
-    background: none;
-    border: 1px solid #d0d0d0;
-    padding: 4px 14px;
-    font-size: 11px;
-    cursor: pointer;
-    color: #333;
-    letter-spacing: 0.05em;
-    transition: border-color 0.15s, color 0.15s;
-    font-family: inherit;
+nav {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(40px, 1fr));
+  padding: 0.5rem 1rem;
 }
 
-.controls button:hover {
-    border-color: #888;
-    color: #000;
+nav input {
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
 }
 
-#canvas-area {
-    flex: 1;
-    position: relative;
-    overflow: hidden;
-}
-
-#canvas-area.reject::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background: rgba(220, 60, 60, 0.04);
-    pointer-events: none;
-}
-
-.placed-img {
-    position: absolute;
-    object-fit: cover;
-    display: block;
-    cursor: grab;
-    touch-action: none;
-}
-
-.placed-img.dragging {
-    cursor: grabbing;
-    z-index: 20;
-}
-
-/* 클릭으로 바로 올릴 때 화면 위로 톡 올라오는 느낌 */
-.placed-img.pop-in {
-    animation: popIn 0.32s cubic-bezier(0.34, 1.56, 0.64, 1) both;
-}
-
-@keyframes popIn {
-    0% { opacity: 0; transform: translateY(14px) scale(0.85); }
-    70% { opacity: 1; transform: translateY(-3px) scale(1.03); }
-    100% { opacity: 1; transform: translateY(0) scale(1); }
-}
-
-@media (prefers-reduced-motion: reduce) {
-    .placed-img.pop-in { animation: none; }
-}
-
-.palette-wrapper {
-    border-top: 1px solid #e8e8e8;
-    padding: 10px 20px;
-    flex-shrink: 0;
-}
-
-.palette {
-    display: grid;
-    grid-template-columns: repeat(14, 1fr);
-    gap: 4px;
-}
-
-/* 좁은 화면 — 14열 고정이면 타일이 너무 작아짐. 최소 크기 지키며 줄바꿈 */
-@media (max-width: 560px) {
-    .palette {
-        grid-template-columns: repeat(auto-fill, minmax(clamp(30px, 9vw, 44px), 1fr));
-    }
-}
-
-.palette-tile {
-    width: 100%;
-    aspect-ratio: 1 / 1;
-    object-fit: cover;
-    cursor: grab;
-    display: block;
-    touch-action: none;
-    transition: opacity 0.2s;
-}
-
-.palette-tile:hover:not(.used) {
-    outline: 1.5px solid #999;
-    outline-offset: -1.5px;
-}
-
-.palette-tile.used {
-    opacity: 0.12;
-    pointer-events: none;
-    cursor: default;
-}
-
-.drag-ghost {
-    position: fixed;
-    pointer-events: none;
-    z-index: 9999;
-    object-fit: cover;
-    display: block;
+nav input:disabled {
+  opacity: 0.1;
 }
