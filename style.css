@@ -39,7 +39,8 @@ section {
 
 @media (max-aspect-ratio: 3/4) {
   .intro {
-    font-size: calc((100vw - 4rem) / 7.2);
+    margin: 1.25rem;
+    font-size: calc((100vw - 2.5rem) / 6.2);
   }
 }
 
