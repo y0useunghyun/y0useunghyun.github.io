@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>유승현</title>
+  <meta name="description" content="유승현이 만든 사이트를 만든 순서대로 묶어둔 곳">
+  <link rel="stylesheet" href="style.css">
+  <script>
+    (function(d) {
+      var config = {
+        kitId: 'hii8kcs',
+        scriptTimeout: 3000,
+        async: true
+      },
+      h=d.documentElement,t=setTimeout(function(){h.className=h.className.replace(/\bwf-loading\b/g,"")+" wf-inactive";},config.scriptTimeout),tk=d.createElement("script"),f=false,s=d.getElementsByTagName("script")[0],a;h.className+=" wf-loading";tk.src='https://use.typekit.net/'+config.kitId+'.js';tk.async=true;tk.onload=tk.onreadystatechange=function(){a=this.readyState;if(f||a&&a!="complete"&&a!="loaded")return;f=true;clearTimeout(t);try{Typekit.load(config)}catch(e){}};s.parentNode.insertBefore(tk,s)
+    })(document);
+  </script>
+</head>
+
+<body class="me">
+  <header>
+    <a href="./">뒤로</a>
+  </header>
+
+  <main>
+    <h1>유승현그는누구인가</h1><p><span>2000년용산에서악성곱슬머리로태어난남자.</span><span>부안에서할머니손에자라며할머니의밥상으로뼈와살을만들었고그맛은지금까지도그의인생최고의밥상으로남아있다.</span><span>연필까지꽂히는그곱슬머리는초등학교6학년졸업사진에서누끼를막따준아저씨덕분에전설적인머리모양으로기록되었다.<button class="zoom" type="button" popovertarget="photo"><img src="me.webp" alt="초등학교 6학년 졸업사진 속 유승현" width="363" height="800"></button><span id="photo" popover><button type="button" popovertarget="photo" popovertargetaction="hide"><img src="me.webp" alt="" width="363" height="800"></button></span></span><span>서울로올라와수서초수서중세종고를거치며수서동을평생의호미로삼았고</span><span>유튜브영상편집을하던중</span><span>2021년12월28일28사단태풍부대에입대해GP에서최전방을지켰고2023년6월27일무사히다친곳없이전역했다.</span><span>이대로살다가는안되겠다싶어계원예술대학교시각디자인과에지원했고현재2학년으로바운더리를넓히며특히웹사이트를만드는것을좋아하고취미로는카메라를만지며“너무잘하고싶다”“나도내색을갖고싶다”를외치고있다.</span><span>그의열정은강한곱슬머리처럼꺾이지않는다.</span><span>언젠간터진다.</span><span>아자아자화이팅.</span></p>
+  </main>
+
+  <script>
+    const lines = [...document.querySelectorAll('main p span')];
+    lines.forEach((line) => (line.hidden = true));
+    document.body.classList.add('more');
+    document.addEventListener('click', (event) => {
+      if (event.target.closest('a, button')) return;
+      const next = lines.find((line) => line.hidden);
+      if (next) next.hidden = false;
+      if (!lines.some((line) => line.hidden)) document.body.classList.remove('more');
+    });
+  </script>
+</body>
+
+</html>

@@ -1,30 +1,12 @@
 <!DOCTYPE html>
 <html lang="ko">
 
-<!--
-  손으로 쓴 페이지.
-
-  약속
-  1. 태그는 모양이 아니라 역할로 고른다. 모양은 CSS가 맡는다.
-  2. 이동은 a, 동작은 button.
-  3. div와 span은 맞는 태그가 없을 때만 쓴다.
-  4. 제목은 h1부터 단계를 건너뛰지 않는다.
-  5. CSS를 꺼도 순서대로 읽히고 쓸 수 있어야 한다.
-  6. HTML과 CSS만 쓴다. 목록은 한 줄씩 직접 쓴다.
-     예외: 첫 화면 「음악」 재생/멈춤 (script 몇 줄). 소리는 HTML만으로 켤 수 없어서.
-     예외: Adobe Fonts 글꼴 불러오기 script.
-
-  새 사이트는 work.html 맨 아래 연도의 ol 끝에 li 한 줄. 번호는 ol이 매기고 CSS가 가린다.
-  새해에는 section 하나. ol의 start에 이어지는 번호를 적는다.
--->
-
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>유승현</title>
   <meta name="description" content="유승현이 만든 사이트를 만든 순서대로 묶어둔 곳">
   <link rel="stylesheet" href="style.css">
-  <!-- 글꼴: Adobe Fonts jjjgothic. 한글 글꼴은 Adobe가 스크립트로만 나눠 보내서 이 script도 예외 -->
   <script>
     (function(d) {
       var config = {
@@ -38,19 +20,15 @@
 </head>
 
 <body class="intro">
-  <!-- 음악: 바흐 골드베르크 변주곡 아리아, 기미코 이시자카 연주 (CC0, 위키미디어 공용) -->
-  <button class="music" type="button" aria-pressed="false">음악</button>
-  <audio src="music/goldberg-aria.m4a" loop preload="none"></audio>
-
   <main>
     <h1>안녕하세요.<br>
-      유승현입니다.</h1>
+      <a href="me.html">유승현</a>입니다.</h1>
     <p>방문해 주셔서 감사합니다.<br>
       컴퓨터로 <a href="work.html">작업</a>도 하고<br>
       카메라로 <a href="photo.html">사진</a>도 찍습니다.</p>
     <details>
       <summary>...더보기</summary>
-      <p>작업물도 많이 쌓아 가고 싶고<br>
+      <p>작업물도 많이 쌓고 싶고<br>
         멋쟁이도 되고 싶고<br>
         협업도 하고 싶습니다.<br>
         혹시나 저에게 연락을</p>
@@ -67,11 +45,11 @@
   </main>
 
   <script>
-    const record = document.querySelector('.music');
-    const music = document.querySelector('audio');
-    record.addEventListener('click', () => (music.paused ? music.play() : music.pause()));
-    music.addEventListener('play', () => record.setAttribute('aria-pressed', 'true'));
-    music.addEventListener('pause', () => record.setAttribute('aria-pressed', 'false'));
+    document.querySelectorAll('details').forEach((more) => {
+      more.addEventListener('toggle', () => {
+        if (more.open) more.lastElementChild.scrollIntoView({ behavior: 'smooth', block: 'end' });
+      });
+    });
   </script>
 </body>
 
