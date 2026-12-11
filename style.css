@@ -288,3 +288,46 @@ a[href^="mailto:"] {
 [data-view="all"] main li {
   cursor: zoom-in;
 }
+
+.archive main {
+  grid-template-columns: repeat(2, minmax(0, 32rem));
+  gap: 2rem;
+  align-items: start;
+}
+
+@media (max-width: 68rem) {
+  .archive main {
+    grid-template-columns: minmax(0, 32rem);
+  }
+}
+
+.archive h2 {
+  margin-bottom: 0.25lh;
+  font-size: 1rem;
+}
+
+.archive table {
+  width: 100%;
+  font-size: 0.8125rem;
+  line-height: 1.45;
+}
+
+.archive th,
+.archive td {
+  padding: 0.2rem 0.5rem;
+  border: 1px solid;
+}
+
+.archive tbody th {
+  white-space: normal;
+}
+
+.archive td:nth-child(2) {
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 40rem) {
+  .archive th:first-child {
+    display: table-cell;
+  }
+}
