@@ -53,7 +53,7 @@ section {
 .intro footer {
   display: flex;
   justify-content: space-between;
-  align-items: start;
+  align-items: end;
   gap: 1rem;
   font-size: 1rem;
   line-height: 1.7;
