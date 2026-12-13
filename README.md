@@ -24,7 +24,7 @@
 
 ## 업데이트 일자
 
-첫 화면 맨 밑 `footer`의 `time`. 사이트를 고치면 datetime(YYYY-MM-DD)과 글자(YYYY.MM.DD)를 같이 바꾼다.
+첫 화면 맨 밑 `footer`. 첫 화면 높이만큼 내려야 보인다. 「업데이트 날짜」를 누르면 살짝 눌렸다가 그 아래 `#updates` 표로 부드럽게 내려간다(CSS만). 사이트를 고치면 ① 링크 속 `time`의 datetime(YYYY-MM-DD)과 글자(YYYY.MM.DD)를 바꾸고 ② 표 `tbody` 맨 위에 그날 `tr` 한 줄(같은 날이면 그 줄에 덧붙임).
 
 ## 새 사이트 추가
 

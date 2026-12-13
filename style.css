@@ -50,9 +50,40 @@ section {
   }
 }
 
+.intro main {
+  min-height: calc(100dvh - 4rem);
+}
+
 .intro footer {
-  margin-top: 2lh;
+  margin-top: 2rem;
   font-size: 1rem;
+  line-height: 1.7;
+  white-space: normal;
+}
+
+.press {
+  display: inline-block;
+}
+
+.press:active {
+  transform: translateY(0.15em);
+}
+
+#updates {
+  min-height: 100dvh;
+  margin-top: 60dvh;
+  padding-top: 2rem;
+}
+
+#updates h2 {
+  margin-bottom: 1lh;
+  font-weight: normal;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
 }
 
 .intro h1 {
@@ -165,14 +196,17 @@ a[href^="mailto:"] {
   clip-path: inset(50%);
 }
 
-.work table {
+.work table,
+#updates table {
   max-width: 56rem;
   border-collapse: collapse;
   font-size: 1rem;
 }
 
 .work th,
-.work td {
+.work td,
+#updates th,
+#updates td {
   padding: 0.25rem 1rem;
   border-bottom: 1px solid;
   text-align: left;
@@ -180,15 +214,18 @@ a[href^="mailto:"] {
   vertical-align: top;
 }
 
-.work tbody th {
+.work tbody th,
+#updates tbody th {
   white-space: nowrap;
 }
 
-.work thead th {
+.work thead th,
+#updates thead th {
   border-bottom-width: 2px;
 }
 
-.work table {
+.work table,
+#updates table {
   word-break: keep-all;
 }
 
