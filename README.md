@@ -22,6 +22,10 @@
    - 예외: Adobe Fonts 글꼴(jjjgothic) 불러오기 script. 한글 글꼴은 Adobe가 스크립트로만 보내서.
 7. 코드에 주석을 달지 않는다. 설명은 md에. 하위 폴더(random)에서 뺀 주석은 각 폴더 README.md에 있다.
 
+## 업데이트 일자
+
+첫 화면 맨 밑 `footer`의 `time`. 사이트를 고치면 datetime(YYYY-MM-DD)과 글자(YYYY.MM.DD)를 같이 바꾼다.
+
 ## 새 사이트 추가
 
 `work.html` 표 `tbody` 끝에 `tr` 한 줄. 번호는 이어서 직접 적는다.
