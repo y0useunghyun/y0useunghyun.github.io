@@ -18,6 +18,10 @@ a,
   text-underline-offset: 0.16em;
 }
 
+a:visited {
+  color: LinkText;
+}
+
 ol {
   padding: 0;
   font-size: 1rem;

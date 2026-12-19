@@ -54,3 +54,7 @@ nav input {
 nav input:disabled {
   opacity: 0.1;
 }
+
+a:visited {
+  color: LinkText;
+}
